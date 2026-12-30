@@ -1,0 +1,8 @@
+@page "/resources/medical"
+@page "/resources/survival"
+@page "/resources/wiki"
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="@Id" Section="Resource library" Title="@Title" Subtitle="Browse and search downloaded reference material." Back="/resources" BackLabel="Resources" />
+<label>Search @Title<input type="search" @bind="_search" placeholder="Search guides and articles" /></label>
+<EmptyScreen IconName="menu_book" Title="No reference packs downloaded" Description="The library layout is ready. Content packs and article reading will be connected in a later pass." Href="/downloads/packs" Action="View resource packs" />
+@code{private string _search="";private string Kind=>new Uri(Navigation.Uri).AbsolutePath.Split('/').Last();private string Id=>Kind=="medical"?"R03":Kind=="survival"?"R04":"R05";private string Title=>Kind=="medical"?"Medical resources":Kind=="survival"?"Survival tips":"YourPrepared Wiki";}

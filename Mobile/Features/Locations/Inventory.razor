@@ -1,0 +1,77 @@
+@* L04 · Location inventory (current consume controls included) — see docs/screen-map.md. *@
+@page "/inventory"
+@implements IDisposable
+@inject StashUiSession Session
+
+<h1>Inventory</h1>
+<label class="search-box"><Icon Name="search" /><span class="visually-hidden">Search products</span><input placeholder="Search products, brands, barcode" @bind="_search" @bind:event="oninput" /></label>
+<div class="section-heading"><span>STOCK LOCATION</span><span>@Session.Locations.Length locations</span></div>
+<LocationSelect />
+<div class="chips" aria-label="Filter by category">
+    @foreach (var category in Categories)
+    {
+        <button class="chip @(_category == category ? "selected" : "")" @onclick="() => _category = category">@category</button>
+    }
+</div>
+<div class="row inventory-heading"><h2>@Rows.Count() products</h2><a href="/add" class="button primary"><Icon Name="add" />Add item</a></div>
+<div class="row filters"><label class="check-label"><input type="checkbox" @bind="_expiring" />Expiring soon</label><label class="sort-label">Sort <select @bind="_sort"><option value="name">Name</option><option value="expiry">Expiry</option></select></label></div>
+@if (!Rows.Any())
+{
+    <section class="card empty-state"><Icon Name="inventory_2" /><h2>No matching stock</h2><p>Change the filters or add your first item.</p><a class="button primary" href="/add">Add stock</a></section>
+}
+@foreach (var group in Rows)
+{
+    var product = Session.Data.Products.FirstOrDefault(item => item.Id == group.Key);
+    var first = group.First();
+    var expiry = group.Where(lot => lot.BestBefore.HasValue).Min(lot => lot.BestBefore);
+    <a class="stock-card" href="@($"/product/{Uri.EscapeDataString(group.Key)}")">
+        <div class="stock-main">
+            <div class="product-thumb"><ProductImage ProductId="@group.Key" RemoteUrl="@product?.FrontImageUrl" /></div>
+            <div class="stock-name"><h3>@(product?.Name ?? first.ProductName ?? group.Key)</h3><p>@product?.Brands @product?.Quantity</p></div>
+            <div class="stock-quantity">@foreach (var unit in group.GroupBy(lot => lot.Unit)) { <strong>@unit.Sum(lot => lot.AvailableQuantity).ToString("G29")<small>@unit.Key</small></strong> }</div>
+        </div>
+        <div class="stock-meta">@if (expiry is { } date) { <span class="badge @(date < DateOnly.FromDateTime(DateTime.Today) ? "critical" : "")"><Icon Name="event" />Best before @date.ToString("d MMM yyyy")</span> }<span>@group.Count() batches</span></div>
+        <div class="stock-location"><Icon Name="location_on" /><span>@string.Join(" · ", group.Select(lot => lot.Location ?? "Unspecified location").Distinct())</span><Icon Name="chevron_right" /></div>
+    </a>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
+    private string _category = "All";
+    private string _search = "";
+    private string _sort = "name";
+    private bool _expiring;
+    private string? _lastQuery;
+    private bool _initialised;
+    private string[] Categories => new[] { "All", "Food", "Water", "Medicine", "Power", "Fuel", "Supplies" }
+        .Concat(Session.Stock.Select(lot => lot.Category ?? "Uncategorised")).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    private IEnumerable<IGrouping<string, StockLot>> Rows
+    {
+        get
+        {
+            var rows = Session.Stock.Where(lot => (_category == "All" || string.Equals(lot.Category, _category, StringComparison.OrdinalIgnoreCase))
+                && (!_expiring || lot.BestBefore <= DateOnly.FromDateTime(DateTime.Today.AddDays(30))))
+                .GroupBy(lot => lot.ProductId).Where(group => Matches(group));
+            return _sort == "expiry" ? rows.OrderBy(group => group.Min(lot => lot.BestBefore) ?? DateOnly.MaxValue)
+                : rows.OrderBy(group => group.First().ProductName, StringComparer.OrdinalIgnoreCase);
+        }
+    }
+    private bool Matches(IGrouping<string, StockLot> group)
+    {
+        var product = Session.Data.Products.FirstOrDefault(item => item.Id == group.Key);
+        return string.Join(" ", product?.Name, product?.Brands, product?.Barcode, group.First().ProductName)
+            .Contains(_search, StringComparison.OrdinalIgnoreCase);
+    }
+    protected override void OnInitialized() => Session.Changed += Changed;
+    protected override void OnParametersSet()
+    {
+        if (!_initialised || _lastQuery != Category)
+        {
+            _category = Category ?? "All";
+            _lastQuery = Category;
+            _initialised = true;
+        }
+    }
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Session.Changed -= Changed;
+}

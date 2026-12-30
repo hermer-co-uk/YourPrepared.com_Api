@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NativeScreen xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Prepper"
+                    x:Class="Prepper.NativeHomePage" x:ClassModifier="internal">
+    <local:NativeScreen.ScreenContent>
+        <VerticalStackLayout Spacing="14">
+            <Label x:Name="HouseholdHeading" FontSize="19" FontAttributes="Bold" TextColor="#003326" />
+            <Label x:Name="SavedNotice" IsVisible="False" TextColor="#7A3E11" />
+            <Button Text="Add resources" CommandParameter="/add" Clicked="Navigate_Clicked" Style="{StaticResource NativePrimaryButton}" />
+            <Button Text="Consume or remove" CommandParameter="/consume" Clicked="Navigate_Clicked" Style="{StaticResource NativePrimaryButton}" />
+            <Button Text="View stock" CommandParameter="/inventory" Clicked="Navigate_Clicked" Style="{StaticResource NativePrimaryButton}" />
+            <Button Text="Cash" CommandParameter="/cash" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Label Text="Manage" FontSize="19" FontAttributes="Bold" TextColor="#003326" Margin="0,12,0,0" />
+            <Button Text="Locations and vehicles" CommandParameter="/locations" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="People" CommandParameter="/people" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Resources and offline tools" CommandParameter="/resources" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <VerticalStackLayout x:Name="Summary" Spacing="12" />
+            <Button Text="Sync now" Clicked="Sync_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Screen guide" CommandParameter="/screens" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+        </VerticalStackLayout>
+    </local:NativeScreen.ScreenContent>
+</local:NativeScreen>
+

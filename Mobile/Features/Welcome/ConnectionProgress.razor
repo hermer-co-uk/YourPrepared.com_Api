@@ -1,0 +1,5 @@
+@page "/connection"
+@attribute [PublicScreen]
+@inject AppConnection Connection
+<ScreenHeading ScreenId="W08" Section="Getting ready" Title="Your household on this phone" Back="/welcome" BackLabel="Welcome" />
+<section class="card"><h2>Connect, then keep a local copy</h2><ol><li>Accept the invitation and register this device.</li><li>Load the household's products and stock.</li><li>Choose local resources to download.</li></ol><p>Server: @(Connection.Active?.Server??"Not connected yet")</p><a class="button primary" href="/">@(Connection.Active is null?"Join with an invitation":"Continue connecting")</a></section>

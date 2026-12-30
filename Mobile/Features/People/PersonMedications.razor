@@ -1,0 +1,14 @@
+@page "/people/medications"
+@page "/people/{PersonId}/medications"
+@inject ScreenWorkspace Workspace
+<ScreenHeading ScreenId="P04" Section="People" Title="Critical medications" Subtitle="Record what a person already takes and the stock you want to track." Back="/people" BackLabel="People" />
+<PreviewNotice />
+<section class="card screen-form"><label>Person<select @bind="_person"><option value="">Choose a person</option>@foreach(var person in Workspace.Data.People){<option value="@person.Id">@person.Name</option>}</select></label></section>
+@foreach(var item in Workspace.Data.Medicines.Where(value=>value.PersonId==_person)){<section class="card"><h2>@item.Name</h2><p>@item.Strength · @item.RecordedDose</p><p>@item.Quantity @item.Unit recorded in this preview</p></section>}
+<form class="card screen-form" @onsubmit="Save" @onsubmit:preventDefault><h2>Add medication details</h2>
+<label>Medication name<input @bind="_name" required placeholder="Name from the prescription" /></label><label>Strength<input @bind="_strength" placeholder="e.g. 50 mg per tablet" /></label>
+<label>Recorded dose / daily use<input @bind="_dose" required placeholder="Enter the person's existing prescribed use" /></label>
+<div class="form-columns"><label>Stock quantity<input type="number" min="0" step="any" @bind="_quantity" /></label><label>Unit<select @bind="_unit"><option>tablets</option><option>capsules</option><option>ml</option><option>units</option><option>inhalers</option></select></label></div>
+<label>Expiry (optional)<input type="date" @bind="_expiry" /></label><p class="muted small">This records existing requirements. Coverage calculations will be connected when medication stock is implemented.</p>
+@if(_message is not null){<p role="status">@_message</p>}<button class="button primary" disabled="@string.IsNullOrEmpty(_person)">Save medication preview</button></form>
+@code { [Parameter]public string? PersonId{get;set;} private string _person="",_name="",_strength="",_dose="",_unit="tablets";private decimal _quantity;private DateOnly? _expiry;private string? _message;protected override async Task OnParametersSetAsync(){await Workspace.LoadAsync();_person=PersonId??Workspace.Data.People.FirstOrDefault()?.Id??"";} private async Task Save(){if(_person.Length==0||string.IsNullOrWhiteSpace(_name))return;await Workspace.SaveMedicineAsync(new(Guid.NewGuid().ToString("N"),_person,_name,_strength,_dose,_quantity,_unit,_expiry));_name="";_message="Medication preview saved on this phone.";} }

@@ -1,0 +1,13 @@
+@page
+@model ServerModel
+@{ ViewData["Title"] = "Configure server"; }
+<section class="intro"><span class="eyebrow">Server setup</span><h1>Connect your apps to this server.</h1><p>Households, locations, vehicles and people are managed in the app.</p></section>
+<section class="card"><div asp-validation-summary="All" class="errors" role="alert"></div>
+<form method="post">
+<label asp-for="Input.PublicUrl">Server URL</label><input asp-for="Input.PublicUrl" type="url" maxlength="512" placeholder="https://yourprepared.example.com" required />
+<small>Use the address phones can reach, including any port or base path. Avoid localhost and Docker service names. This address is included in invitations.</small>
+<label asp-for="Input.HouseholdMode">Server type</label>
+<select asp-for="Input.HouseholdMode"><option value="single">Single household / private installation</option><option value="multi">Multiple households / shared service</option></select>
+<p>A single-household installation can generate invitations here. A shared service shows server-wide configuration only.</p>
+<button type="submit">Save server settings</button></form></section>
+<a asp-page="/Admin/Index">Back to administration</a>

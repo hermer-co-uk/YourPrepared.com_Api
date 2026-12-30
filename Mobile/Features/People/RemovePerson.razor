@@ -1,0 +1,8 @@
+@page "/people/remove"
+@page "/people/{PersonId}/remove"
+@inject ScreenWorkspace Workspace
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="P06" Section="People" Title="Remove a person" Back="/people" BackLabel="People" />
+<PreviewNotice Text="This removes a local person preview only. Server membership and device access are unchanged." />
+<section class="card screen-form"><label>Person<select @bind="_person"><option value="">Choose a person</option>@foreach(var p in Workspace.Data.People){<option value="@p.Id">@p.Name</option>}</select></label><p>Recorded medication previews for this person will also be removed from this phone.</p><div class="screen-actions"><button class="button danger-button" disabled="@string.IsNullOrEmpty(_person)" @onclick="Remove">Remove person preview</button><a class="button secondary" href="/people">Keep person</a></div></section>
+@code{[Parameter]public string? PersonId{get;set;}private string _person="";protected override async Task OnParametersSetAsync(){await Workspace.LoadAsync();_person=PersonId??"";}private async Task Remove(){await Workspace.RemovePersonAsync(_person);Navigation.NavigateTo("/people");}}

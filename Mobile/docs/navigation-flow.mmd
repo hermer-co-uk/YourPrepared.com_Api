@@ -1,0 +1,163 @@
+flowchart TD
+    subgraph ENTRY["1 · Welcome, accounts and invitations · Features/Welcome"]
+        W01["W01 · Welcome<br/>Sign up · Sign in · QR invite · Own server<br/>Invitation-link banner"]
+        W02["W02 · Community account<br/>Email/password or Google, Facebook, Apple"]
+        W03["W03 · Sign in"]
+        W04["W04 · Connect to server<br/>Enter URL · Check connection"]
+        W05["W05 · Scan invitation QR"]
+        W06["W06 · Invitation preview<br/>Household · Person · Permissions"]
+        W07["W07 · Invitation problem<br/>Request replacement"]
+        W08["W08 · Register device and sync<br/>Household products and stock"]
+        Link(["Open shared invitation link"])
+        W01 -->|Sign up| W02
+        W01 -->|Sign in| W03
+        W01 -->|Own server| W04
+        W01 -->|Scan invitation| W05
+        Link --> W06
+        W05 --> W06
+        W06 -->|Invalid invitation| W07
+        W06 -->|Accept without email/password| W08
+        W04 -->|Sign in| W03
+        W04 -->|Use invitation| W05
+        W03 -->|Existing membership| W08
+    end
+
+    subgraph SETUP["2 · New-household onboarding · Features/Onboarding"]
+        O01["O01 · Create household"]
+        O02["O02 · Set up locations<br/>First location · Add more"]
+        O03["O03 · Set up vehicles<br/>Mobile locations · Can skip"]
+        O04["O04 · Set up people<br/>Assign locations/vehicles · Optional days<br/>Permissions · Invitations"]
+        O05["O05 · AI choices<br/>Your Prepared AI · Own endpoint · No AI"]
+        O06["O06 · Endpoint credentials<br/>Load models · Save and test"]
+        W02 --> O01
+        O01 --> O02
+        O02 -->|Locations ready| O03
+        O03 -->|Continue or skip| O04
+        O04 -->|People ready| O05
+        O05 -->|Own endpoint| O06
+    end
+
+    subgraph DOWNLOADS["3 · Local downloads · Features/LocalResources"]
+        D01["D01 · Download local resources<br/>Continue or skip"]
+        D02["D02 · Download and test local AI<br/>Recommended · Check compatibility"]
+        D03["D03 · Offline map setup<br/>Placeholder"]
+        D04["D04 · Resource pack<br/>Contents to be determined"]
+        W08 --> D01
+        O05 -->|Hosted AI or no AI| D01
+        O06 -->|Continue| D01
+        D01 -->|Local AI| D02
+        D02 -->|Done or back| D01
+        D01 -->|Maps| D03
+        D03 --> D01
+        D01 -->|Resource pack| D04
+        D04 --> D01
+    end
+
+    subgraph MAIN["4 · Home and settings · Features/Home + Features/Settings"]
+        H01["H01 · Home / overview<br/>Active household and location"]
+        H02["H02 · Choose household<br/>Keep all memberships"]
+        H03["H03 · Settings<br/>Account · Scanner · Sync · AI · Downloads"]
+        D01 -->|Continue or skip| H01
+        H01 -->|Switch household| H02
+        H02 --> H01
+        H01 -->|Accept invitation| W05
+        H01 -->|Settings| H03
+        H03 -->|AI options| O05
+        H03 -->|Local downloads| D01
+    end
+
+    subgraph PEOPLE["5 · Manage people · Features/People"]
+        P01["P01 · People list"]
+        P02["P02 · Person details<br/>Multiple households · Locations · Vehicles<br/>Optional days · Permissions"]
+        P03["P03 · Generate / regenerate invitation<br/>Show QR or share link"]
+        P04["P04 · Critical medications<br/>Recorded dosage · Stock coverage"]
+        P05["P05 · People map<br/>Sharing request placeholder"]
+        P06["P06 · Remove from household<br/>Confirmation"]
+        H01 -->|Manage people| P01
+        P01 -->|Add or choose| P02
+        P01 -->|View on map| P05
+        P02 -->|Invite| P03
+        P03 -.->|Recipient opens or scans| W06
+        P02 -->|Medications| P04
+        P02 -->|Remove| P06
+        P06 -->|Confirm| P01
+    end
+
+    subgraph LOCATIONS["6 · Locations and vehicles · Features/Locations"]
+        L01["L01 · Locations and vehicles"]
+        L02["L02 · Location / vehicle details<br/>Name · Description · Fixed or mobile · People"]
+        L03["L03 · Location overview<br/>Stock · Add · Consume"]
+        L04["L04 · Inventory<br/>Location · Category · Search"]
+        L05["L05 · Stock item<br/>Quantity · Unit · Expiry · Location"]
+        L06["L06 · Move stock<br/>Destination · All or quantity"]
+        H01 -->|Manage locations| L01
+        L01 -->|Add or edit| L02
+        L02 -->|Save| L03
+        L01 -->|Choose| L03
+        L03 -->|View stock| L04
+        L04 -->|Choose item| L05
+        L05 -->|Move| L06
+        L06 -->|Confirm| L04
+    end
+
+    subgraph ADD["7 · Add resources · Features/AddResources"]
+        A01["A01 · Resource type"]
+        A02["A02 · Food entry method<br/>Scan · AI barcode · AI label · Manual"]
+        A03["A03 · Barcode scanner<br/>Android implementation in Platforms/Android<br/>AI frame backup"]
+        Found{"Product found?"}
+        A04["A04 · Label photos<br/>Barcode and nutrition label"]
+        A05["A05 · Manual product entry"]
+        A06["A06 · Product review<br/>Image · Details · Quantity · Expiry · Location"]
+        A07["A07 · Water<br/>Drinking / non-drinking · Litres"]
+        A08["A08 · Fuel<br/>Type · Quantity · Use · Linked equipment"]
+        A09["A09 · Medicines<br/>AI/manual · Quantity · Expiry<br/>Critical: person and recorded dosage"]
+        A10["A10 · Power<br/>Battery · Generator · Solar"]
+        A11["A11 · Review resource and location"]
+        L03 -->|Add| A01
+        A01 -->|Food| A02
+        A02 -->|Scan / AI barcode| A03
+        A03 --> Found
+        Found -->|Yes| A06
+        Found -->|No, identify label| A04
+        A02 -->|AI label| A04
+        A02 -->|Manual| A05
+        A04 --> A06
+        A05 --> A06
+        A01 -->|Water| A07
+        A01 -->|Fuel| A08
+        A01 -->|General / critical medicines| A09
+        A01 -->|Power| A10
+        A07 --> A11
+        A08 --> A11
+        A09 --> A11
+        A10 --> A11
+        A06 -->|Confirm and add stock| H01
+        A11 -->|Confirm and add| H01
+    end
+
+    subgraph CONSUME["8 · Remove resources · Features/Consumption"]
+        C01["C01 · Find resource<br/>Scan or browse/search · Default location"]
+        C02["C02 · Consume quantity<br/>Check available stock and location"]
+        C03["C03 · Remove equipment<br/>Confirmation"]
+        L03 -->|Remove / consume| C01
+        C01 -->|Stock item| C02
+        L05 -->|Consume| C02
+        C01 -->|Equipment| C03
+        C02 -->|Confirm| H01
+        C03 -->|Confirm| H01
+    end
+
+    subgraph LIBRARY["9 · Resource library · Features/Resources"]
+        R01["R01 · Resource library"]
+        R02["R02 · Offline maps"]
+        R03["R03 · Medical resources"]
+        R04["R04 · Survival tips"]
+        R05["R05 · Interactive wiki"]
+        R06["R06 · Local AI chat"]
+        H01 -->|Resources| R01
+        R01 --> R02
+        R01 --> R03
+        R01 --> R04
+        R01 --> R05
+        R01 --> R06
+    end

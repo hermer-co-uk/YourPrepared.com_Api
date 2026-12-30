@@ -1,0 +1,64 @@
+@page "/welcome"
+@attribute [PublicScreen]
+@* W01 / W05 / W06 / W07 · Invitation entry and destination confirmation. *@
+@inject AppConnection Connection
+@inject DeviceCaptureService Device
+@inject NavigationManager Navigation
+
+
+    <h1>Welcome to YourPrepared</h1><p>Prepare together, wherever you keep your supplies.</p><div class="screen-actions"><button class="button primary" @onclick="SignUp">Join the Your Prepared community</button><button class="button secondary" @onclick="SignIn">Sign in</button><button class="button secondary" @onclick="Connect">Connect to your own server</button></div>
+    <p>Been invited? Open your invitation link, scan its QR code, or paste the link below.</p>
+    @if (Connection.Message is { } notice) { <p class="notice" role="alert">@notice</p> }
+    @if (_error is not null) { <p class="notice" role="alert">@_error</p> }
+    @if (Connection.PendingInvite is { } invitation)
+    {
+        <section class="card"><h2>Join this server?</h2><p>Server: <strong>@invitation.Server</strong></p>
+        <p>Only continue if you recognise this invitation and server.</p>
+        @if (_preview is { } person) { <p>Join as <strong>@person.Name</strong></p><p>Permissions: @RoleName(person.Role)</p><p>@string.Join(", ", person.Households)</p> }
+        @if (invitation.Server.Scheme == "http") { <p>This server uses an unencrypted HTTP connection. Use it only on a network you trust.</p> }
+        @if (_preview is null && !_busy) { <button class="text-button" @onclick="RetryPreview">Retry invitation details</button> }
+        <button class="button primary" disabled="@(_busy || _preview is null)" @onclick="Join">@(_busy ? "Joining…" : "Accept invitation")</button>
+        <button class="text-button" disabled="@_busy" @onclick="Connection.CancelJoin">Cancel</button></section>
+    }
+    else
+    {
+        <section class="card"><button class="button primary" disabled="@_busy" @onclick="Scan">Scan invitation QR code</button>
+        <label for="invitation-link">Invitation link</label><textarea id="invitation-link" @bind="_link" rows="4" autocomplete="off" spellcheck="false" placeholder="yourprepared://join?server=…&amp;token=…"></textarea>
+        <button class="button primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_link))" @onclick="Preview">Continue with invitation</button></section>
+        @if (Connection.Active is not null) { <button class="text-button" @onclick="Connection.CancelJoin">Back to my household</button> }
+    }
+    <button class="text-button" disabled="@_busy" @onclick="Device.OpenSettingsAsync">Settings</button>
+    @if (_busy) { <p role="status">Please wait…</p> }
+
+
+@code {
+    [Parameter] public long Revision { get; set; }
+    private InvitationPreview? _preview;
+    private string? _previewToken;
+    protected override async Task OnParametersSetAsync()
+    {
+        var token = Connection.PendingInvite is { } pending ? pending.Server.AbsoluteUri + "|" + pending.Token : null;
+        if (_previewToken == token) return;
+        _previewToken = token; _preview = null;
+        if (token is not null) await Run(async () => _preview = await Connection.PreviewAsync());
+    }
+    private async Task RetryPreview() { _previewToken = null; await OnParametersSetAsync(); }
+    private static string RoleName(string role) => role switch { "fullControl" => "Full Control", "readOnly" => "Read Only", "stashConsumer" => "Stash Consumer", _ => role };
+    private void SignUp(){Connection.CancelJoin();Navigation.NavigateTo("/sign-up");}
+private void SignIn(){Connection.CancelJoin();Navigation.NavigateTo("/sign-in");}
+private void Connect(){Connection.CancelJoin();Navigation.NavigateTo("/connect-server");}
+private string _link = "";
+    private bool _busy;
+    private string? _error;
+    private async Task Preview() { _error = null; Connection.OpenInvitation(_link); _link = ""; await OnParametersSetAsync(); }
+    private Task Scan() => Run(async () => { if (await Device.ScanInvitationAsync() is { } link) Connection.OpenInvitation(link); });
+    private Task Join() => Run(async () => { await Connection.AcceptAsync(); Navigation.NavigateTo("/"); });
+    private async Task Run(Func<Task> action)
+    {
+        _busy = true; _error = null;
+        try { await action(); }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException or InvalidOperationException or PermissionException or FeatureNotSupportedException or System.Security.Cryptography.CryptographicException)
+        { _error = exception is HttpRequestException ? "Could not connect to the invitation server. Check the server address, network and server availability." : exception.Message; }
+        finally { _busy = false; }
+    }
+}

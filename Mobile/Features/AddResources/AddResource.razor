@@ -1,0 +1,105 @@
+@* A01 / A02 · Resource category and intake method — see docs/screen-map.md. *@
+@page "/add"
+@page "/add/food"
+@inject StashUiSession Session
+@inject DeviceCaptureService Device
+@inject NavigationManager Navigation
+
+<ScreenHeading ScreenId="@(FoodEntry?"A02":"A01")" Section="Stock in" Title="@(FoodEntry?"Add food":"Add resources")" Back="@(FoodEntry?"/add":"/")" BackLabel="@(FoodEntry?"Resource types":"Home")" />
+<div class="card scope-card"><span class="eyebrow">STASH LOCATION</span><LocationSelect /></div>
+@if(!FoodEntry){
+<div class="section-heading"><span>RESOURCE CATEGORY</span></div>
+<div class="category-grid">
+    @foreach (var category in _categories)
+    {
+        <button disabled="@_busy" class="category-tile @(_category == category.Name ? "selected" : "")" @onclick="() => ChooseCategory(category.Name)"><Icon Name="@category.Icon" /><strong>@category.Name</strong><small>@category.Description</small></button>
+    }
+</div>
+}
+else {
+<section class="intake-card">
+    <div class="eyebrow"><Icon Name="document_scanner" />IDENTIFY YOUR ITEM</div>
+    <h2>How would you like to record @(_category == "Food" ? "food" : "this item")?</h2>
+    <div class="action-stack">
+        <button class="intake-action primary" disabled="@_busy" @onclick="Scan"><Icon Name="barcode_scanner" /><span>Scan Bar Code<small>Use the camera scanner</small></span><Icon Name="arrow_forward" /></button>
+        <button class="intake-action" disabled="@_busy" @onclick="ReadBarcode"><Icon Name="photo_camera" /><span>Read Bar Code with AI<small>Photograph the printed barcode</small></span><Icon Name="arrow_forward" /></button>
+        <button class="intake-action" disabled="@_busy" @onclick="ReadLabel"><Icon Name="description" /><span>Read Product Label with AI<small>Photograph the product label</small></span><Icon Name="arrow_forward" /></button>
+    </div>
+    <button class="text-button manual-link" disabled="@_busy" @onclick="Manual"><Icon Name="edit_note" />Enter product details manually</button>
+</section>
+}
+@if (_message is not null) { <div class="notice" role="status">@_message</div> }
+<div class="cache-card"><Icon Name="offline_bolt" /><span><strong>Personal stash saved locally</strong><small>@Session.Status</small></span></div>
+
+@code {
+    private readonly (string Name, string Icon, string Description)[] _categories =
+    [ ("Food", "nutrition", "Packages & portions"), ("Water", "water_drop", "Drinking & non-drinking"),
+      ("Medicine", "medication", "Prescription supplies"), ("Power", "bolt", "Batteries & equipment"),
+      ("Fuel", "local_gas_station", "Stored fuel"), ("Supplies", "build", "Tools & essentials") ];
+    private string _category = "Food";
+    private bool FoodEntry => new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/' ).EndsWith("/food",StringComparison.OrdinalIgnoreCase);
+    private bool _busy;
+    private string? _message;
+
+    private void ChooseCategory(string name) { if(name == "Food") Navigation.NavigateTo("/add/food"); else Navigation.NavigateTo("/add/" + (name == "Supplies" ? "supplies" : name.ToLowerInvariant())); }
+    private Task Scan() => Run(async () =>
+    {
+        var result = await Device.ScanAsync(Session.Api);
+        if (result.Barcode is { } code) await OpenBarcode(code, result.FromPhoto);
+    });
+    private Task ReadBarcode() => Run(async () =>
+    {
+        if (await Device.PhotographAsync() is not { } photo) return;
+        var draft = await Session.Api.IdentifyBarcodeAsync(photo);
+        if (draft.Barcode is { } code) await OpenBarcode(code, true);
+    });
+    private Task ReadLabel() => Run(async () =>
+    {
+        if (await Device.PhotographAsync() is not { } photo) return;
+        _message = "Reading the product label…";
+        LabelProductDraft draft;
+        try
+        {
+            draft = await Session.Api.IdentifyAsync(photo);
+        }
+        catch (PrepperApiException exception)
+        {
+            Session.BeginProduct(draft: new LabelProductDraft(null, null, null, _category),
+                photo: await DeviceCaptureService.PhotoDataUrlAsync(photo));
+            Session.Notify(exception.Message);
+            Navigation.NavigateTo("/product/new?intake=true");
+            return;
+        }
+        var code = ScannedBarcode.ReadProductCode(draft.Barcode, false);
+        var product = code is null ? null : await Session.Api.LookupAsync(code);
+        Session.BeginProduct(product, draft, code, await DeviceCaptureService.PhotoDataUrlAsync(photo));
+        Navigation.NavigateTo(product?.Id is { } id ? $"/product/{Uri.EscapeDataString(id)}?intake=true" : "/product/new?intake=true");
+    });
+    private async Task OpenBarcode(string code, bool requireMatch)
+    {
+        var product = await Session.Api.LookupAsync(code);
+        if (product is null && requireMatch) { _message = "No product matched the barcode read from the photo."; return; }
+        Session.BeginProduct(product, new LabelProductDraft(null, null, null, _category), code);
+        Navigation.NavigateTo(product?.Id is { } id ? $"/product/{Uri.EscapeDataString(id)}?intake=true" : "/product/new?intake=true");
+    }
+    private void Manual()
+    {
+        Session.BeginProduct(draft: new LabelProductDraft(null, null, null, _category));
+        Navigation.NavigateTo("/product/new?intake=true");
+    }
+    private async Task Run(Func<Task> operation)
+    {
+        if (_busy) return;
+        _busy = true;
+        _message = "Opening camera…";
+        try { await operation(); }
+        catch (PrepperApiException exception) { _message = exception.Message; }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException) { _message = "Could not reach the API. Try again when connected, or enter the product manually."; }
+        catch (Exception exception) when (exception is PermissionException or FeatureNotSupportedException) { _message = exception.Message; }
+        catch (IOException) { _message = "The photo could not be read. Try again."; }
+        catch (System.Text.Json.JsonException) { _message = "The API returned a response that could not be read. Try again or enter the details manually."; }
+        finally { _busy = false; if (_message == "Opening camera…") _message = null; }
+    }
+}
+
+

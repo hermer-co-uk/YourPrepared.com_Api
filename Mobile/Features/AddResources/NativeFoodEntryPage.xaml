@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NativeScreen xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Prepper"
+                    x:Class="Prepper.NativeFoodEntryPage" x:ClassModifier="internal">
+    <local:NativeScreen.ScreenContent>
+        <VerticalStackLayout Spacing="14">
+            <Button Text="Scan Bar Code" Clicked="Scan_Clicked" Style="{StaticResource NativePrimaryButton}" />
+            <Button Text="Read Bar Code with AI" Clicked="BarcodePhoto_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Read Product Label with AI" Clicked="Label_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Enter product manually" Clicked="Manual_Clicked" Style="{StaticResource NativeTextButton}" />
+        </VerticalStackLayout>
+    </local:NativeScreen.ScreenContent>
+</local:NativeScreen>
+

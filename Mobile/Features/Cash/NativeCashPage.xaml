@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NativeScreen xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:Prepper" x:Class="Prepper.NativeCashPage" x:ClassModifier="internal">
+    <local:NativeScreen.ScreenContent>
+        <VerticalStackLayout Spacing="16">
+            <Label Text="Household running total" FontSize="19" FontAttributes="Bold" TextColor="#003326" />
+            <VerticalStackLayout x:Name="Totals" Spacing="8" />
+            <Button Text="Refresh cash" Clicked="Refresh_Clicked" Style="{StaticResource NativeTextButton}" />
+            <Label x:Name="PrivacyNote" TextColor="#404945" />
+            <Button x:Name="AddCash" Text="Add a cash stash" Clicked="Add_Clicked" Style="{StaticResource NativePrimaryButton}" />
+            <Button x:Name="AdjustCash" Text="Add or remove cash" Clicked="Adjust_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button x:Name="Access" Text="Who can see cash locations?" Clicked="Access_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <VerticalStackLayout x:Name="Stashes" Spacing="12" />
+        </VerticalStackLayout>
+    </local:NativeScreen.ScreenContent>
+</local:NativeScreen>
+

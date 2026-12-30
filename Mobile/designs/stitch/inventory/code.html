@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-tertiary": "#ffffff", "on-secondary-container": "#2a5c81", "error": "#ba1a1a", "inverse-surface": "#22342e", "on-error-container": "#93000a", "tertiary": "#48201b", "on-tertiary-fixed-variant": "#693a34", "on-tertiary-container": "#de9f96", "on-primary-fixed": "#002117", "primary-container": "#184a3b", "inverse-on-surface": "#e0f6ec", "on-secondary": "#ffffff", "surface-variant": "#d2e7de", "on-surface": "#0d1f19", "tertiary-fixed": "#ffdad5", "secondary-fixed": "#cce5ff", "on-background": "#0d1f19", "on-secondary-fixed-variant": "#134a6f", "background": "#e9fef4", "outline-variant": "#c0c9c3", "on-primary-fixed-variant": "#1e4f40", "error-container": "#ffdad6", "tertiary-fixed-dim": "#f9b6ad", "primary-fixed-dim": "#9fd1bd", "tertiary-container": "#63352f", "on-primary": "#ffffff", "on-secondary-fixed": "#001d31", "on-surface-variant": "#404945", "surface-container-lowest": "#ffffff", "surface-container": "#def3e9", "primary": "#003326", "secondary": "#316288", "surface-tint": "#376757", "surface-container-highest": "#d2e7de", "on-tertiary-fixed": "#34100c", "outline": "#707974", "surface-dim": "#cadfd5", "surface-container-low": "#e3f8ef", "on-primary-container": "#87b9a5", "on-error": "#ffffff", "inverse-primary": "#9fd1bd", "surface": "#e9fef4", "secondary-container": "#a5d4ff", "secondary-fixed-dim": "#9ccbf6", "surface-container-high": "#d8ede3", "primary-fixed": "#baeed9", "surface-bright": "#e9fef4" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xl": "1.5rem", "space-lg": "1rem", "margin": "1.25rem", "space-md": "0.75rem", "gutter": "0.75rem", "space-sm": "0.5rem", "space-xs": "0.25rem" }, fontFamily: { "headline-lg": ["DM Sans"], "tabular-stat-lg": ["DM Sans"], "display": ["DM Sans"], "body-md": ["DM Sans"], "body-lg": ["DM Sans"], "label-md": ["DM Sans"], "tabular-stat": ["DM Sans"], "headline-md": ["DM Sans"], "title-sm": ["DM Sans"] }, fontSize: { "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "tabular-stat-lg": ["32px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "tabular-stat": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "title-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 0.5rem);}.pt-safe{padding-top:env(safe-area-inset-top, 0px);}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe select-none"><div class="w-full max-w-[412px] mx-auto px-margin h-6 flex items-center justify-between text-on-surface-variant font-label-md text-label-md pt-1"><span class="font-semibold tracking-tight text-on-surface">09:41</span><div class="flex items-center gap-space-xs text-on-surface-variant"><span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span><span class="material-symbols-outlined text-[15px]">wifi</span><span class="material-symbols-outlined text-[15px]">battery_full</span></div></div><div class="w-full max-w-[412px] mx-auto px-margin h-16 flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><img alt="Prepper App Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDnz4IdzwivQU-RRHvD_Iy1YiXnXU6iSag4_mbR9Mr2inQ0FrvxkMBcsuXcdm7E5iyx1ncMzKujHy78cdoy-fj9Ja1gmcEI4FQnG2cDzLf_guT2n8w8JZiSjws62Ml1lT_d9EZads_F3ZnFCRuOEwfRloTCdRdmTcCnR1R_-3xXqOnuhVEGGucI-6Uwtx59zVV7EmjR50EeDwtrau1CeRdCE-HEbqSEeGJqOTXUDdHF"/><div class="flex flex-col"><span class="font-headline-md text-headline-md text-primary tracking-tight leading-none">Prepper</span><div class="flex items-center gap-1.5 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-md text-label-md text-on-surface-variant tracking-normal font-medium">Up to date</span></div></div></div><div class="flex items-center gap-space-xs"><div class="hidden sm:flex items-center bg-surface-container-high px-2.5 py-1 rounded-full text-on-surface font-label-md text-label-md"><span class="material-symbols-outlined text-[14px] mr-1 text-primary-container">group</span><span>Household (7)</span></div><a aria-label="Settings" class="w-12 h-12 flex items-center justify-center text-on-surface hover:text-primary transition-colors focus:outline-none" data-path="settings" href="#"><span class="material-symbols-outlined text-[24px]">settings</span></a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full max-w-[412px] mx-auto pt-[88px] pb-[88px] px-margin bg-surface"><div class="flex flex-col w-full pb-10 space-y-space-md">
+<!-- Search & Barcode Scan Bar -->
+<div class="flex items-center gap-space-sm w-full">
+<div class="relative flex-1 flex items-center bg-surface-container-lowest rounded-xl shadow-sm px-space-md h-[52px]">
+<span class="material-symbols-outlined text-outline text-[22px] mr-space-sm select-none">search</span>
+<input class="w-full bg-transparent text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none" id="inventory-search" placeholder="Search products, brands, barcodes..." type="search"/>
+<button aria-label="Clear search" class="hidden w-7 h-7 items-center justify-center rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform" id="clear-search-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<button aria-label="Scan Barcode" class="w-[52px] h-[52px] shrink-0 bg-surface-container-high text-primary flex items-center justify-center rounded-xl shadow-sm active:scale-95 transition-transform" onclick="alert('Barcode Scanner initialized in offline optical mode.')" type="button">
+<span class="material-symbols-outlined text-[24px]">barcode_scanner</span>
+</button>
+</div>
+<!-- Zone Scope Switcher -->
+<div class="flex flex-col space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Inventory Zone</span>
+<span class="font-label-md text-label-md text-primary font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+        3 Synced
+      </span>
+</div>
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-0.5">
+<button class="zone-filter-pill h-9 px-3.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95 transition-all" data-zone="all" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">domain</span>
+<span>All zones (3)</span>
+</button>
+<button class="zone-filter-pill h-9 px-3.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" data-zone="ben-home" type="button">
+<span class="material-symbols-outlined text-[16px]">home</span>
+<span>Ben's house <span class="opacity-60 font-normal">(Fixed)</span></span>
+</button>
+<button class="zone-filter-pill h-9 px-3.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" data-zone="donna-home" type="button">
+<span class="material-symbols-outlined text-[16px]">cottage</span>
+<span>Donna's house <span class="opacity-60 font-normal">(Fixed)</span></span>
+</button>
+<button class="zone-filter-pill h-9 px-3.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" data-zone="ben-car" type="button">
+<span class="material-symbols-outlined text-[16px]">directions_car</span>
+<span>Ben's Tesla <span class="text-secondary font-semibold">[Mobile]</span></span>
+</button>
+</div>
+</div>
+<!-- Category Horizontal Selector with Counter Pills -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar -mx-margin px-margin py-1">
+<button class="category-chip px-3.5 h-8 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 flex items-center gap-1 active:scale-95 transition-all" type="button">
+<span>All</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-high text-primary font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all shadow-xs" type="button">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<span>Food</span>
+<span class="px-1.5 py-0.2 bg-primary-container text-on-primary rounded-full font-label-md text-label-md text-[10px]">42</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">water_drop</span>
+<span>Water</span>
+<span class="px-1.5 py-0.2 bg-surface-container-high text-on-surface-variant rounded-full text-[10px]">8</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">medical_services</span>
+<span>Medicine</span>
+<span class="px-1.5 py-0.2 bg-surface-container-high text-on-surface-variant rounded-full text-[10px]">6</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">handyman</span>
+<span>Supplies</span>
+<span class="px-1.5 py-0.2 bg-surface-container-high text-on-surface-variant rounded-full text-[10px]">19</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">local_gas_station</span>
+<span>Fuel</span>
+<span class="px-1.5 py-0.2 bg-surface-container-high text-on-surface-variant rounded-full text-[10px]">3</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[15px]">bolt</span>
+<span>Power</span>
+<span class="px-1.5 py-0.2 bg-surface-container-high text-on-surface-variant rounded-full text-[10px]">4</span>
+</button>
+<button class="category-chip px-3.5 h-8 rounded-full bg-surface-container-lowest text-on-surface-variant/70 font-label-md text-label-md shrink-0 flex items-center gap-1.5 active:scale-95 transition-all" type="button">
+<span>Uncategorised</span>
+<span class="px-1.5 py-0.2 bg-surface-container-high text-on-surface-variant/70 rounded-full text-[10px]">0</span>
+</button>
+</div>
+<!-- Summary Subheader & Tactical Filters -->
+<div class="flex flex-col space-y-space-xs pt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-primary tracking-tight">42 Food items</span>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">· 3 zones</span>
+</div>
+<!-- Add Resource button in subheader with >= 48px hit bound -->
+<button class="h-12 px-space-md bg-primary text-on-primary rounded-xl font-title-sm text-title-sm flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform" onclick="alert('Open Add Resource Modal: Food, Water, Gear.')" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>+ Add Item</span>
+</button>
+</div>
+<!-- Quick State Toggles -->
+<div class="flex items-center gap-space-sm pt-1">
+<button class="h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface-variant text-label-md font-label-md flex items-center gap-1.5 active:scale-95 transition-all shadow-xs" id="toggle-expiring" onclick="this.classList.toggle('bg-tertiary-fixed'); this.classList.toggle('text-on-tertiary-fixed');" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary">alarm</span>
+<span>Expiring soon (3)</span>
+</button>
+<button class="h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface-variant text-label-md font-label-md flex items-center gap-1.5 active:scale-95 transition-all shadow-xs" id="toggle-lowstock" onclick="this.classList.toggle('bg-error-container'); this.classList.toggle('text-on-error-container');" type="button">
+<span class="material-symbols-outlined text-[16px] text-error">trending_down</span>
+<span>Low stock (1)</span>
+</button>
+<div class="ml-auto text-on-surface-variant font-label-md text-label-md flex items-center gap-1">
+<span>Sort:</span>
+<span class="font-semibold text-primary">Expiry</span>
+</div>
+</div>
+</div>
+<!-- Food Item List Rows -->
+<div class="flex flex-col space-y-space-md pt-1" id="food-inventory-list">
+<!-- Item 1: Heinz Baked Beans -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm transition-transform active:scale-[0.99] flex flex-col space-y-space-sm" data-search="baked beans tomato sauce heinz 415g tin">
+<div class="flex items-start gap-space-md">
+<!-- Thumbnail visual placeholder -->
+<div class="relative w-16 h-16 rounded-lg overflow-hidden bg-surface-container shrink-0 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A clean studio photo of a turquoise Heinz baked beans tin can placed on a neutral pantry shelf under soft natural morning light, crisp packaging detail, prepper storage aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCS7D23cilfDG_TWG9tOdQIRy-b1Gqcci-3ru0xEGwXGULYWtCVcBFVw8PbGsFsz0htUD4y57JNdahzPgbhiocSIxDXVgYROrhs3oDb-a5o3aYzESQnJklPN93z0o6xVldbF43ogMUNHGTAMVuEH3yGwYzRgEpfCHlL_6DSHepof2Bx_bsPCLaJn_wPsceQOlVYG3XWVN8pH0nRnUy0R3fE4mKqEy_iENnxf4RAsPY"/>
+<div class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px]">diagnosis</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface tracking-tight leading-tight truncate">Baked Beans in Tomato Sauce</h3>
+<p class="font-body-md text-body-md text-on-surface-variant font-medium">Heinz · 415 g tin</p>
+</div>
+<!-- Tabular bold total stock -->
+<div class="text-right shrink-0">
+<span class="font-tabular-stat text-tabular-stat text-primary tracking-tight leading-none block">10</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase font-semibold">tins</span>
+</div>
+</div>
+<!-- Batches / Expiry Pill -->
+<div class="flex items-center gap-space-xs mt-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">event_available</span>
+              Exp: 14 Oct 2026
+            </span>
+<span class="font-label-md text-label-md text-on-surface-variant">2 batches</span>
+</div>
+</div>
+</div>
+<!-- Zone Breakdown Row -->
+<div class="w-full pt-2 bg-surface-container-low rounded-lg px-space-md py-space-xs flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">pin_drop</span>
+<span class="truncate"><strong class="font-semibold text-on-surface">6</strong> Ben's house · <strong class="font-semibold text-on-surface">4</strong> Donna's house</span>
+</div>
+<button class="text-primary hover:text-primary-container font-semibold shrink-0 ml-1" onclick="alert('Adjust batch distribution for Heinz Beans')" type="button">Adjust</button>
+</div>
+</div>
+<!-- Item 2: Barilla Fusilli Pasta -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm transition-transform active:scale-[0.99] flex flex-col space-y-space-sm" data-search="fusilli whole wheat pasta barilla 1kg bag carb">
+<div class="flex items-start gap-space-md">
+<!-- Thumbnail visual placeholder -->
+<div class="relative w-16 h-16 rounded-lg overflow-hidden bg-surface-container shrink-0 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A studio close up of a deep blue Barilla whole wheat pasta cardboard box with clear viewing window displaying golden spiral fusilli noodles against an organized pantry backdrop with soft daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASD7OeroYgQnZzpv5ZQu2n4hSpng4FateApTslWc4JifGVjImMm_rqoQ25imXcaljHWqN2nFAyTDNc-98OesJfs41J1bYJwfyyOU9RC84RKa0pRM8Fq4i0RAVSSexbgM4D-E0ze3AYrAffAIq-kkW5dJU_f6Vo8W9hqZfHrARgZiFru1jk8kDZncXz0-QRr43hBv6Cb2llcOOMGnEDW_wPhTY5JKTIv0mIgIJOBa0"/>
+<div class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px]">dinner_dining</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface tracking-tight leading-tight truncate">Fusilli Whole Wheat Pasta</h3>
+<p class="font-body-md text-body-md text-on-surface-variant font-medium">Barilla · 1 kg bag <span class="text-xs text-outline">(5 × 200g)</span></p>
+</div>
+<!-- Tabular bold total stock -->
+<div class="text-right shrink-0">
+<span class="font-tabular-stat text-tabular-stat text-primary tracking-tight leading-none block">8</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase font-semibold">kg</span>
+</div>
+</div>
+<!-- Expiry pill -->
+<div class="flex items-center gap-space-xs mt-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">event_available</span>
+              Exp: 22 Jan 2027
+            </span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">1 batch sealed</span>
+</div>
+</div>
+</div>
+<!-- Zone Breakdown Row -->
+<div class="w-full pt-2 bg-surface-container-low rounded-lg px-space-md py-space-xs flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">home</span>
+<span class="truncate">Stored at <strong class="font-semibold text-on-surface">Ben's house</strong> (Pantry Bin 02)</span>
+</div>
+<button class="text-primary hover:text-primary-container font-semibold shrink-0 ml-1" onclick="alert('Adjust batch distribution for Barilla')" type="button">Adjust</button>
+</div>
+</div>
+<!-- Item 3: Quaker Rolled Oats -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm transition-transform active:scale-[0.99] flex flex-col space-y-space-sm" data-search="rolled porridge oats quaker 1kg pack breakfast">
+<div class="flex items-start gap-space-md">
+<!-- Thumbnail visual placeholder -->
+<div class="relative w-16 h-16 rounded-lg overflow-hidden bg-surface-container shrink-0 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A packaging shot of traditional Quaker Rolled Porridge Oats in a sealed paper pack resting inside an organized white food grade storage bucket, calm warm ambient lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWZLAysA-sL1BDwe9_5fdhlU_spxtwnqsqXdAattfxqtN-QftkRQrHsJwDTtBr6kBeSGSiqvVTFa6hQ2lu5lwiQgMy_CgATGjw7XTCbaTMAbRBj4UA6PvVAO-bZo7qy0zzot8Mkp4jSv3qYuIlFC4yOaptlTSA5RRRdPPuTBMbUCjI5bQH4G96x4HSHObJk3mVW6C3AQB4rHGQhCnKlkWrzS46cAdjeB_ebOSTcSA"/>
+<div class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-surface-tint text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px]">grain</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface tracking-tight leading-tight truncate">Rolled Porridge Oats</h3>
+<p class="font-body-md text-body-md text-on-surface-variant font-medium">Quaker · 1 kg pack</p>
+</div>
+<!-- Tabular bold total stock -->
+<div class="text-right shrink-0">
+<span class="font-tabular-stat text-tabular-stat text-primary tracking-tight leading-none block">12</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase font-semibold">kg</span>
+</div>
+</div>
+<!-- Expiry pill -->
+<div class="flex items-center gap-space-xs mt-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">event_available</span>
+              Exp: 05 Mar 2026
+            </span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Mylar bag protected</span>
+</div>
+</div>
+</div>
+<!-- Zone Breakdown Row -->
+<div class="w-full pt-2 bg-surface-container-low rounded-lg px-space-md py-space-xs flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">cottage</span>
+<span class="truncate">Stored at <strong class="font-semibold text-on-surface">Donna's house</strong> (Dry Cellar Rack A)</span>
+</div>
+<button class="text-primary hover:text-primary-container font-semibold shrink-0 ml-1" onclick="alert('Adjust batch distribution for Quaker Oats')" type="button">Adjust</button>
+</div>
+</div>
+<!-- Item 4: Whole Earth Peanut Butter (ATTENTION BADGE: Expiring soon) -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm transition-transform active:scale-[0.99] flex flex-col space-y-space-sm" data-search="peanut butter crunchy whole earth 454g jar mobile">
+<div class="flex items-start gap-space-md">
+<!-- Thumbnail visual placeholder -->
+<div class="relative w-16 h-16 rounded-lg overflow-hidden bg-surface-container shrink-0 flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Close up product photography of a jar of Whole Earth Crunchy Peanut Butter with a recycled paper label showing earth illustrations, positioned next to tactical ration containers on a clean wooden surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYr-o4OxPZlRjd4_v67cuLs3oc74SmJqpkfDh7YVe-gw4mhYBFR8YbfALKs5xdz5T0m3vtZ-NJFVNJOj4Q5GyqWNh_QnHUUEIV09tFy0g-f98l9rIejPk-ox4IgaSYkaOHpf5SjgVnSN_JtuMzjlMn7-zmllrU7pTRcuc97Zulmviik0v4OeH6YDRLqV43MJ5XibLOE_S2JdlCZZYsUgXY0Stq5RGrOxty6iHb6To"/>
+<div class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px]">breakfast_dining</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface tracking-tight leading-tight truncate">Peanut Butter Crunchy</h3>
+<p class="font-body-md text-body-md text-on-surface-variant font-medium">Whole Earth · 454 g jar</p>
+</div>
+<!-- Tabular bold total stock -->
+<div class="text-right shrink-0">
+<span class="font-tabular-stat text-tabular-stat text-primary tracking-tight leading-none block">6</span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase font-semibold">jars</span>
+</div>
+</div>
+<!-- Attention Expiry Pill (ATTENTION STATE) -->
+<div class="flex items-center gap-space-xs mt-1.5 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md font-semibold flex items-center gap-1 shadow-xs animate-pulse">
+<span class="material-symbols-outlined text-[14px] text-tertiary">priority_high</span>
+              Exp: 18 Nov 2025 (Review soon)
+            </span>
+</div>
+</div>
+</div>
+<!-- Zone Breakdown Row with Mobile Tesla note -->
+<div class="w-full pt-2 bg-surface-container-low rounded-lg px-space-md py-space-xs flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[14px] text-secondary shrink-0">directions_car</span>
+<span class="truncate"><strong class="font-semibold text-on-surface">4</strong> Ben's house · <strong class="font-semibold text-secondary">2</strong> Ben's Tesla <span class="text-secondary font-semibold">[Mobile]</span></span>
+</div>
+<button class="text-primary hover:text-primary-container font-semibold shrink-0 ml-1" onclick="alert('Transfer items between Ben\'s Tesla and Home')" type="button">Transfer</button>
+</div>
+</div>
+</div>
+<!-- Caloric & Macronutrient Overview Card (Delightful tactical summary) -->
+<div class="w-full bg-surface-container-high rounded-xl p-space-md shadow-xs flex flex-col space-y-space-sm mt-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">eco</span>
+<span class="font-title-sm text-title-sm text-primary">Household Calorie Buffer</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant font-semibold">7 People · 45 Days Target</span>
+</div>
+<!-- Mini Progress Bar Metric -->
+<div class="w-full flex flex-col space-y-1">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">Current Food Reserves</span>
+<span class="font-bold text-primary">68% Secured (31 Days)</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-variant overflow-hidden flex">
+<div class="h-full bg-primary-container rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-space-xs pt-1 text-center font-label-md text-label-md">
+<div class="bg-surface-container-lowest rounded-lg p-2 flex flex-col">
+<span class="text-on-surface-variant">Carbs</span>
+<span class="font-bold text-on-surface">142 kg</span>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-2 flex flex-col">
+<span class="text-on-surface-variant">Protein</span>
+<span class="font-bold text-on-surface">38 kg</span>
+</div>
+<div class="bg-surface-container-lowest rounded-lg p-2 flex flex-col">
+<span class="text-on-surface-variant">Fats</span>
+<span class="font-bold text-on-surface">19 kg</span>
+</div>
+</div>
+</div>
+<!-- Floating Quick Barcode / Add Resource Anchor for Rapid Field Entry (Touch boundary >= 48px) -->
+<div class="pt-2 flex items-center justify-between gap-space-md">
+<button class="flex-1 h-12 rounded-xl bg-surface-container-highest text-primary font-title-sm text-title-sm flex items-center justify-center gap-2 active:scale-98 transition-transform shadow-xs" onclick="alert('Exporting offline inventory manifest as encrypted JSON &amp; printable PDF.')" type="button">
+<span class="material-symbols-outlined text-[20px]">print</span>
+<span>Export Manifest</span>
+</button>
+<button class="flex-1 h-12 rounded-xl bg-primary text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 active:scale-98 transition-transform shadow-md" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); document.getElementById('inventory-search').focus();" type="button">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+<span>Filter Results</span>
+</button>
+</div>
+</div>
+<!-- Client-side Interactive Filter & Search Script -->
+<script>
+  (function initInventoryInteractions() {
+    const searchInput = document.getElementById('inventory-search');
+    const clearBtn = document.getElementById('clear-search-btn');
+    const rows = document.querySelectorAll('#food-inventory-list > div');
+    const zonePills = document.querySelectorAll('.zone-filter-pill');
+    const categoryChips = document.querySelectorAll('.category-chip');
+
+    // Live search filter
+    if (searchInput) {
+      searchInput.addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase().trim();
+        if (query.length > 0) {
+          clearBtn.classList.remove('hidden');
+          clearBtn.classList.add('flex');
+        } else {
+          clearBtn.classList.add('hidden');
+          clearBtn.classList.remove('flex');
+        }
+
+        rows.forEach(row => {
+          const searchData = row.getAttribute('data-search') || '';
+          if (searchData.includes(query)) {
+            row.style.display = 'flex';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    if (clearBtn && searchInput) {
+      clearBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('flex');
+        rows.forEach(r => r.style.display = 'flex');
+        searchInput.focus();
+      });
+    }
+
+    // Zone Pill active toggling
+    zonePills.forEach(pill => {
+      pill.addEventListener('click', function() {
+        zonePills.forEach(p => {
+          p.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+          p.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+        });
+        this.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+        this.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+      });
+    });
+
+    // Category Chip selection
+    categoryChips.forEach(chip => {
+      chip.addEventListener('click', function() {
+        categoryChips.forEach(c => {
+          c.classList.remove('bg-primary', 'text-on-primary', 'bg-primary-container');
+          c.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+        });
+        this.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+        this.classList.add('bg-primary', 'text-on-primary');
+      });
+    });
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 bg-surface/90 backdrop-blur-xl pb-safe shadow-[0_-1px_8px_rgba(0,0,0,0.04)] select-none" data-active-classes="text-primary font-semibold"><div class="w-full max-w-[412px] mx-auto px-gutter h-16 flex items-center justify-between"><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant transition-colors active:scale-95" data-path="overview" href="#"><span class="material-symbols-outlined text-[24px]">dashboard</span><span class="font-label-md text-label-md tracking-tight mt-0.5">Overview</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] h-12 transition-colors active:scale-95 text-primary font-semibold" data-path="inventory" href="#"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-label-md text-label-md tracking-tight mt-0.5">Inventory</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-primary-container transition-transform active:scale-90" data-path="add-item" href="#"><div class="w-11 h-11 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-[24px]">add</span></div></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant transition-colors active:scale-95" data-path="map" href="#"><span class="material-symbols-outlined text-[24px]">location_on</span><span class="font-label-md text-label-md tracking-tight mt-0.5">Map</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant transition-colors active:scale-95" data-path="group" href="#"><span class="material-symbols-outlined text-[24px]">group</span><span class="font-label-md text-label-md tracking-tight mt-0.5">Group</span></a></div><div class="w-full flex justify-center pb-1 pt-0.5"><div class="w-32 h-1 bg-on-surface/20 rounded-full"></div></div></nav></body></html>

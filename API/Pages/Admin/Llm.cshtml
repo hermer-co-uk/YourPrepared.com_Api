@@ -1,0 +1,58 @@
+@page
+@model LlmModel
+@{ ViewData["Title"] = "OpenAI compatible End Point credentials"; }
+<section class="intro"><span class="eyebrow">Server settings</span><h1>OpenAI compatible End Point credentials</h1><p>Enter your endpoint URL, API key and model name. Saving will test the connection. These credentials provide the server-wide AI default. App users can configure personal overrides.</p></section>
+@if (TempData["Notice"] is string notice) { <p class="notice" role="status">@notice</p> }
+@if (Model.TestResult is { } result)
+{
+    <section class="notice" role="status">
+        <p><strong>@(result.Success ? "Connection successful." : "Connection test failed.")</strong> @result.Message</p>
+        @if (result.RequestUrl is not null) { <p>Request: <code>@result.RequestUrl</code></p> }
+        @if (result.Model is not null) { <p>Model: <strong>@result.Model</strong></p> }
+        @if (result.Reply is not null) { <h2>Model reply</h2><p style="white-space: pre-wrap">@result.Reply</p> }
+    </section>
+}
+<section class="card">
+    <div asp-validation-summary="All" class="errors" role="alert"></div>
+    <form method="post" asp-page-handler="Save" data-llm-test="save">
+        <label asp-for="Input.EndpointUrl">Endpoint URL</label>
+        <input asp-for="Input.EndpointUrl" type="url" placeholder="http://your-server:11434/v1" maxlength="2048" autocomplete="off" required />
+        <small>Use the API base URL, including /v1 where applicable, or the full request URL.</small>
+        <label asp-for="Input.ApiFormat">API format</label>
+        <select asp-for="Input.ApiFormat"><option value="chatCompletions">Chat Completions (most compatible)</option><option value="responses">Responses</option></select>
+        <label asp-for="Input.Model">Model name</label>
+        <button id="load-models" type="button">Load models</button>
+        <p id="models-message" role="status">Load models from your endpoint, then choose a model.</p>
+        <select asp-for="Input.Model" required>
+            <option value="">Choose a model</option>
+            @if (!string.IsNullOrWhiteSpace(Model.Input.Model))
+            {
+                <option value="@Model.Input.Model">@Model.Input.Model</option>
+            }
+        </select>
+        <small>Choose an image-capable model for reading labels and barcodes.</small>
+        <label for="Input_ApiKey">API key</label>
+        <input id="Input_ApiKey" name="Input.ApiKey" type="password" autocomplete="new-password" maxlength="8192" />
+        <small>@(Model.Settings.HasApiKey ? "A key is saved. Leave blank to keep it for the same endpoint." : "No key is saved. Leave blank for a service that needs no key.") Changing the endpoint clears the previous key unless you enter a new one.</small>
+        @if (Model.Settings.HasApiKey)
+        {
+            <label class="check"><input asp-for="Input.ClearApiKey" />Clear the saved API key</label>
+        }
+        <label class="check"><input asp-for="Input.Enabled" />Enable server AI</label>
+        <button type="submit">Save and test connection</button>
+    </form>
+</section>
+@if (Model.Settings.Ready)
+{
+    <section class="card"><h2>Try the connection</h2><p>This sends a greeting request and shows the actual model reply. Local models may take a few minutes to load. Image support is checked when identifying a photo.</p><form method="post" asp-page-handler="Test" data-llm-test="test"><button type="submit">Test saved connection</button></form></section>
+}
+<a class="text-link" asp-page="/Admin/Index">Back to administration</a>
+
+<dialog id="llm-testing-modal" class="loading-dialog" aria-labelledby="llm-testing-title" aria-describedby="llm-testing-description">
+    <div role="status" aria-live="polite" aria-busy="true">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <h2 id="llm-testing-title">Testing your model…</h2>
+        <p id="llm-testing-description">Waiting for the model to reply. Local models may take a few minutes to load.</p>
+    </div>
+</dialog>
+<script src="~/llm-settings.js" asp-append-version="true"></script>

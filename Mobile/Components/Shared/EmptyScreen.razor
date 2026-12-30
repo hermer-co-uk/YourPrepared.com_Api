@@ -1,0 +1,8 @@
+<section class="card empty-state"><Icon Name="@IconName" /><h2>@Title</h2><p>@Description</p>@if (Href is not null) { <a class="button primary" href="@Href">@Action</a> }</section>
+@code {
+    [Parameter] public string IconName { get; set; } = "inventory_2";
+    [Parameter] public string Title { get; set; } = "Nothing here yet";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string Action { get; set; } = "Add";
+}

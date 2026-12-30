@@ -1,0 +1,13 @@
+**
+!API/
+!API/**
+!ApiModels/
+!ApiModels/**
+**/bin/
+**/obj/
+**/*.csproj.user
+**/.env
+**/.env.*
+
+**/data/maps/**
+**/.tools/**

@@ -1,0 +1,7 @@
+@page "/consume/equipment"
+@inject ScreenWorkspace Workspace
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="C03" Section="Equipment" Title="Remove equipment" Back="/consume" BackLabel="Stock out" />
+<PreviewNotice Text="Equipment records are local previews. This action removes the preview only." />
+<section class="card screen-form"><label>Equipment<select @bind="_id"><option value="">Choose equipment preview</option>@foreach(var item in Workspace.Data.Resources.Where(v=>v.Kind=="power")){<option value="@item.Id">@item.Name · @item.Location</option>}</select></label><p>Removing equipment will be separate from consuming a quantity of stock.</p><button class="button danger-button" disabled="@string.IsNullOrEmpty(_id)" @onclick="Remove">Remove equipment preview</button></section>
+@code{private string _id="";protected override Task OnInitializedAsync()=>Workspace.LoadAsync();private async Task Remove(){await Workspace.RemoveResourceAsync(_id);Navigation.NavigateTo("/locations");}}

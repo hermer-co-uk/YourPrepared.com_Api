@@ -1,0 +1,38 @@
+@page
+@model SetupModel
+@{ ViewData["Title"] = "Create administrator"; }
+@if (Model.Codes.Length > 0)
+{
+    <partial name="_RecoveryCodes" model="Model.Codes" />
+    <section class="card">
+        <form method="post" asp-page="/Admin/CompleteSetup">
+            <label class="check"><input type="checkbox" name="Saved" value="true" required />I have saved my recovery codes.</label>
+            <button type="submit">Finish account setup</button>
+        </form>
+    </section>
+}
+else
+{
+    <section class="intro"><span class="eyebrow">First-run setup</span><h1>Make this server yours.</h1><p>Create the server administrator. Configure the server URL and mode next. Household setup happens in the app.</p></section>
+    <section class="card">
+        <div asp-validation-summary="All" class="errors" role="alert"></div>
+        @if (Model.AdministratorExists)
+        {
+            <p>An administrator already exists.</p><a class="button" asp-page="/Account/Login">Sign in</a>
+        }
+        else
+        {
+            <form method="post">
+                <label asp-for="Input.UserName">Username</label>
+                <input asp-for="Input.UserName" autocomplete="username" minlength="3" maxlength="64" required />
+                <small>3–64 letters, numbers, dots, hyphens or underscores. No email address is needed.</small>
+                <label asp-for="Input.Password">Password</label>
+                <input asp-for="Input.Password" autocomplete="new-password" minlength="12" maxlength="128" required />
+                <small>Use at least 12 characters. A long passphrase works well.</small>
+                <label asp-for="Input.ConfirmPassword">Confirm password</label>
+                <input asp-for="Input.ConfirmPassword" autocomplete="new-password" required />
+                <button type="submit">Create administrator</button>
+            </form>
+        }
+    </section>
+}

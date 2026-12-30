@@ -1,0 +1,13 @@
+@page "/settings"
+@inject DeviceCaptureService Device
+@inject AppConnection Connection
+@inject StashUiSession Session
+<ScreenHeading ScreenId="H03" Section="YourPrepared" Title="Settings" Subtitle="Your connection, offline resources and device preferences." Back="/" BackLabel="Home" />
+<section class="card"><h2>Connected household</h2><p>@Connection.Active?.HouseholdName</p><p class="muted">@Connection.Active?.Server</p><a href="/households">Switch or join a household</a></section>
+<div class="feature-grid">
+<FeatureLink Href="/onboarding" IconName="checklist" Title="Setup wizard" Description="Explore locations, vehicles, people and AI setup" />
+<FeatureLink Href="/settings/ai" IconName="smart_toy" Title="AI options" Description="Preview service and endpoint settings" />
+<FeatureLink Href="/downloads" IconName="download" Title="Offline downloads" Description="Regional maps, local AI and resource packs" />
+<FeatureLink Href="/screens" IconName="account_tree" Title="Screen guide" Description="Explore every part of the application flow" />
+</div>
+<section class="card screen-form"><h2>Device settings</h2><p>Choose the barcode scanner, manage saved connections or reset this app's local data.</p><button class="button secondary" @onclick="Device.OpenSettingsAsync">Open device settings and reset</button><button class="button secondary" @onclick="()=>Device.OpenSyncAsync(Session.Api)">View sync status</button></section>

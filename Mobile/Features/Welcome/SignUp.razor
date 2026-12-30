@@ -1,0 +1,9 @@
+@page "/sign-up"
+@attribute [PublicScreen]
+<ScreenHeading ScreenId="W02" Section="Your Prepared Community" Title="Prepare together" Subtitle="Create your primary account, then set up the places and people that matter." Back="/welcome" BackLabel="Welcome" />
+<PreviewNotice Text="Community account registration is a screen preview. No account is created and nothing is submitted." />
+<form class="card screen-form" @onsubmit="()=>_message=true" @onsubmit:preventDefault><label>Email<input type="email" @bind="_email" placeholder="you@example.com" required autocomplete="email" /></label><label>Password<input type="password" @bind="_password" required autocomplete="new-password" /></label><label>Confirm password<input type="password" @bind="_confirm" required autocomplete="new-password" /></label><button class="button primary">Create account preview</button>
+<hr class="screen-divider" /><span class="eyebrow">OR CONTINUE WITH</span><div class="auth-providers"><button class="button secondary" type="button" disabled>Google</button><button class="button secondary" type="button" disabled>Apple</button><button class="button secondary" type="button" disabled>Facebook</button></div></form>
+@if(_message){<p class="notice">Registration is not connected yet. Your password has not been saved or sent.</p>}
+<a class="button secondary" href="/onboarding/household">Preview the setup wizard</a><a class="text-button" href="/welcome">Have an invitation? Join here</a>
+@code{private string _email="",_password="",_confirm="";private bool _message;}

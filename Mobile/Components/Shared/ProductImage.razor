@@ -1,0 +1,83 @@
+@implements IDisposable
+@inject StashUiSession Session
+@inject LocalProductPhotoStore Photos
+
+@if (Source is { } image)
+{
+    <img src="@image" alt="@Alt" loading="lazy" @onerror="() => FailedAsync(image)" />
+}
+else
+{
+    <Icon Name="inventory_2" />
+}
+
+@code {
+    [Parameter] public string? ProductId { get; set; }
+    [Parameter] public string? RemoteUrl { get; set; }
+    [Parameter] public string? CapturedUrl { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public EventCallback<bool> CaptureOfferedChanged { get; set; }
+    private string? _loadedKey, _local, _lastCaptured;
+    private bool _remoteFailed, _localFailed, _capturedFailed, _disposed;
+    private bool? _offered;
+    private int _generation;
+    private bool Online => Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
+    private string? Source => Online && !_remoteFailed && !string.IsNullOrWhiteSpace(RemoteUrl) ? RemoteUrl
+        : !_localFailed && _local is not null ? _local : !_capturedFailed ? CapturedUrl : null;
+
+    protected override void OnInitialized()
+    {
+        Photos.Changed += PhotoChanged;
+        Connectivity.Current.ConnectivityChanged += ConnectivityChanged;
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = Session.ServerAddress.AbsoluteUri + "\n" + ProductId + "\n" + RemoteUrl;
+        if (_loadedKey != key)
+        {
+            _loadedKey = key; _remoteFailed = _localFailed = _capturedFailed = false; _local = null;
+            await LoadAsync();
+        }
+        if (_lastCaptured != CapturedUrl) { _lastCaptured = CapturedUrl; _capturedFailed = false; }
+        await NotifyAsync();
+    }
+    private async Task LoadAsync()
+    {
+        var generation = ++_generation;
+        string? photo = null;
+        try { if (!string.IsNullOrEmpty(ProductId)) photo = await Photos.ReadAsync(Session.ServerAddress, ProductId); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+        if (_disposed || generation != _generation) return;
+        _local = photo; _localFailed = false;
+    }
+    private async Task FailedAsync(string failed)
+    {
+        if (failed == RemoteUrl) _remoteFailed = true;
+        else if (failed == _local) _localFailed = true;
+        else _capturedFailed = true;
+        await NotifyAsync();
+    }
+    private async Task NotifyAsync()
+    {
+        var offered = !Online || _remoteFailed || string.IsNullOrWhiteSpace(RemoteUrl);
+        if (_offered == offered || _disposed) return;
+        _offered = offered;
+        await CaptureOfferedChanged.InvokeAsync(offered);
+    }
+    private void PhotoChanged(string server, string productId)
+    {
+        if (server != Session.ServerAddress.AbsoluteUri || productId != ProductId) return;
+        _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+    }
+    private void ConnectivityChanged(object? sender, ConnectivityChangedEventArgs args) => _ = InvokeAsync(async () =>
+    {
+        if (Online) _remoteFailed = false;
+        await NotifyAsync(); StateHasChanged();
+    });
+    public void Dispose()
+    {
+        _disposed = true; ++_generation;
+        Photos.Changed -= PhotoChanged;
+        Connectivity.Current.ConnectivityChanged -= ConnectivityChanged;
+    }
+}

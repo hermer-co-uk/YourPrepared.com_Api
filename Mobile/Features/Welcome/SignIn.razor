@@ -1,0 +1,8 @@
+@page "/sign-in"
+@attribute [PublicScreen]
+<ScreenHeading ScreenId="W03" Section="Your account" Title="Welcome back" Subtitle="Sign in to a primary account. Invited people can use their invitation instead." Back="/welcome" BackLabel="Welcome" />
+<PreviewNotice Text="This sign-in screen is not connected yet. Existing invitation sessions continue to work separately." />
+<form class="card screen-form" @onsubmit="()=>_message=true" @onsubmit:preventDefault><label>Server<input type="url" @bind="Server" placeholder="https://your-server" /></label><label>Email or username<input @bind="_name" autocomplete="username" required /></label><label>Password<input type="password" @bind="_password" autocomplete="current-password" required /></label><button class="button primary">Sign-in preview</button><button class="text-button" type="button" disabled>Recover account</button><div class="auth-providers"><button class="button secondary" type="button" disabled>Google</button><button class="button secondary" type="button" disabled>Apple</button><button class="button secondary" type="button" disabled>Facebook</button></div></form>
+@if(_message){<p class="notice">Sign-in will be connected in the account feature pass. No credentials were sent or saved.</p>}
+<a class="button secondary" href="/welcome">Join with an invitation</a>
+@code{[SupplyParameterFromQuery(Name="server")]public string? Server{get;set;}private string _name="",_password="";private bool _message;}

@@ -1,0 +1,10 @@
+@model string[]
+<section class="card">
+    <span class="eyebrow">Save these now</span>
+    <h1>Your recovery codes</h1>
+    <p>These ten codes are shown once. Store them somewhere you can access if you lose your password. Each code can reset your password once.</p>
+    <ol class="recovery-codes">
+    @foreach (var code in Model) { <li><code>@code</code></li> }
+    </ol>
+    <p class="muted">Generating a replacement set later invalidates every code in this set.</p>
+</section>

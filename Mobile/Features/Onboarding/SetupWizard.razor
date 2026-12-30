@@ -1,0 +1,43 @@
+@page "/onboarding"
+@page "/onboarding/{Step}"
+@attribute [PublicScreen]
+@inject ScreenWorkspace Workspace
+@inject AppConnection Connection
+@inject NavigationManager Navigation
+<div class="wizard-shell"><ScreenHeading ScreenId="@ScreenId" Section="Household setup" Title="@Title" Subtitle="Locations first, vehicles next, then people and AI." Back="/screens" BackLabel="Screen guide" />
+<nav class="stepper" aria-label="Setup steps">@foreach(var step in Steps){<a class="@(Current==step.Id?"active":"")" href="@($"/onboarding/{step.Id}")">@step.Title</a>}</nav>
+<PreviewNotice Text="This wizard is a layout preview. Its notes are saved on this phone; it does not create or change server households or permissions." />
+@if(Current=="household"){
+<section class="card screen-form"><h2>Your household</h2><label>Household name<input @bind="_household" placeholder="e.g. Our household" /></label><p>Each household can contain several fixed locations and vehicles. Members can also join other households.</p></section>
+}else if(Current=="locations"){
+<section class="card screen-form"><h2>Set up your first place</h2><label>Location name<input @bind="_place" placeholder="e.g. Home" /></label><label>Description<input @bind="_description" placeholder="Where supplies are stored" /></label><label>Location type<select @bind="_placeKind"><option value="fixed">Fixed</option><option value="mobile">Mobile stash</option></select></label><button class="button secondary" @onclick="AddPlace">Add location preview</button></section>
+@foreach(var item in Workspace.Data.Locations.Where(v=>v.Kind!="vehicle")){<p class="notice"><Icon Name="home_pin" />@item.Name</p>}
+}else if(Current=="vehicles"){
+<section class="card screen-form"><h2>Vehicles are mobile locations</h2><label>Vehicle name<input @bind="_vehicle" placeholder="e.g. Ben's Tesla" /></label><label>Vehicle type<select @bind="_vehicleType"><option>Car</option><option>Van</option><option>Motorhome</option><option>Boat</option><option>Other</option></select></label><button class="button secondary" @onclick="AddVehicle">Add vehicle preview</button><p>You can skip this step. Stored fuel will be tracked separately.</p></section>
+@foreach(var item in Workspace.Data.Locations.Where(v=>v.Kind=="vehicle")){<p class="notice"><Icon Name="directions_car" />@item.Name</p>}
+}else if(Current=="people"){
+<section class="card screen-form"><h2>Start with yourself</h2><label>Name or nickname<input @bind="_person" placeholder="Your name" /></label><div class="form-columns"><label>Adult or child<select @bind="_age"><option value="adult">Adult</option><option value="child">Child</option></select></label><label>Permissions<select @bind="_role"><option value="fullControl">Full Control</option><option value="readOnly">Read Only</option><option value="stashConsumer">Stash Consumer</option></select></label></div>
+<fieldset><legend>Locations and vehicles</legend>@foreach(var place in Workspace.Data.Locations){<label class="check-label"><input type="checkbox" checked="@_assigned.Contains(place.Id)" @onchange="e=>Toggle(place.Id,e)" />@place.Name</label>}</fieldset><label>Days at each location (optional)<input @bind="_days" placeholder="Skip, or record a regular schedule" /></label><button class="button secondary" @onclick="AddPerson">Add person preview</button></section>
+@foreach(var person in Workspace.Data.People){<p class="notice"><Icon Name="person" />@person.Name</p>}
+}else if(Current=="ai"){
+<section class="card screen-form"><h2>Choose how to use AI</h2><label>AI service<select @bind="_ai"><option value="server">Use Your Prepared / server AI</option><option value="custom">Use my own OpenAI-compatible endpoint</option><option value="none">No AI</option></select></label><p>This choice is a preview; it does not change your working AI configuration.</p><a class="button secondary" href="/settings/ai/endpoint">Preview endpoint credentials</a><p>A local model can be added later for offline use.</p></section>
+}else{
+<section class="card"><h2>Keep useful resources offline</h2><p>Regional maps can already be downloaded after joining a server. Local AI and other packs will follow.</p><a class="button secondary" href="/downloads">View download screens</a></section>
+}
+@if(_message is not null){<p class="notice" role="status">@_message</p>}
+<div class="screen-actions"><button class="button primary" @onclick="Next">@(Current=="downloads"?"Finish setup preview":"Save preview and continue")</button><button class="button secondary" @onclick="Skip">Skip this step</button></div></div>
+@code{
+ [Parameter]public string? Step{get;set;}
+ private static readonly (string Id,string Title)[] Steps=[("household","Household"),("locations","Locations"),("vehicles","Vehicles"),("people","People"),("ai","AI options"),("downloads","Downloads")];
+ private string Current=>Steps.Any(v=>v.Id==Step)?Step!:"household";
+ private string Title=>Current switch{"locations"=>"Where are your supplies?","vehicles"=>"Add your vehicles","people"=>"Who's preparing with you?","ai"=>"AI, your way","downloads"=>"Ready for offline",_=>"Set up your household"};
+ private string ScreenId=>Current switch{"locations"=>"O02","vehicles"=>"O03","people"=>"O04","ai"=>"O05","downloads"=>"D01",_=>"O01"};
+ private string _household="",_place="",_description="",_placeKind="fixed",_vehicle="",_vehicleType="Car",_person="",_age="adult",_role="fullControl",_days="",_ai="server";private string? _message;private HashSet<string>_assigned=[];
+ protected override async Task OnInitializedAsync(){await Workspace.LoadAsync();_household=Workspace.Data.HouseholdName.Length>0?Workspace.Data.HouseholdName:Connection.Active?.HouseholdName??"";_ai=Workspace.Data.AiChoice;}
+ private void Toggle(string id,ChangeEventArgs e){if(e.Value is true)_assigned.Add(id);else _assigned.Remove(id);}
+ private async Task AddPlace(){if(string.IsNullOrWhiteSpace(_place))return;await Workspace.SaveLocationAsync(new(Guid.NewGuid().ToString("N"),_place.Trim(),_description,_placeKind));_place="";_message="Location preview saved.";}
+ private async Task AddVehicle(){if(string.IsNullOrWhiteSpace(_vehicle))return;await Workspace.SaveLocationAsync(new(Guid.NewGuid().ToString("N"),_vehicle.Trim(),"","vehicle",_vehicleType));_vehicle="";_message="Vehicle preview saved.";}
+ private async Task AddPerson(){if(string.IsNullOrWhiteSpace(_person))return;await Workspace.SavePersonAsync(new(Guid.NewGuid().ToString("N"),_person.Trim(),_age,_role,_assigned.Where(id=>Workspace.Data.Locations.Any(v=>v.Id==id&&v.Kind!="vehicle")).ToArray(),_assigned.Where(id=>Workspace.Data.Locations.Any(v=>v.Id==id&&v.Kind=="vehicle")).ToArray(),_days));_person="";_message="Person preview saved.";}
+ private async Task Next(){if(Current=="locations")await AddPlace();if(Current=="vehicles")await AddVehicle();if(Current=="people")await AddPerson();await Workspace.SetupAsync(_household,_ai);Skip();}
+ private void Skip(){_message=null;var index=Array.FindIndex(Steps,v=>v.Id==Current);Navigation.NavigateTo(index+1<Steps.Length?$"/onboarding/{Steps[index+1].Id}":Connection.Active is null?"/welcome":"/");}
+}

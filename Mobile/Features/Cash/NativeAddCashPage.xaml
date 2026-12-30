@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NativeScreen xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:local="clr-namespace:Prepper" x:Class="Prepper.NativeAddCashPage" x:ClassModifier="internal">
+    <local:NativeScreen.ScreenContent>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Amount" TextColor="#003326" /><Entry TextColor="#003326" PlaceholderColor="#577265" x:Name="Amount" Keyboard="Numeric" Placeholder="e.g. 100.00" />
+            <Label Text="Currency" TextColor="#003326" /><Entry TextColor="#003326" x:Name="Currency" Text="GBP" MaxLength="3" />
+            <Label Text="Where is this cash? Enter a hint for authorised people." TextColor="#003326" />
+            <Editor TextColor="#003326" PlaceholderColor="#577265" x:Name="Hint" Placeholder="A memorable hint rather than an exact address. Never include the PIN." MaxLength="500" AutoSize="TextChanges" MinimumHeightRequest="100" />
+            <HorizontalStackLayout Spacing="12"><Switch x:Name="Protect" Toggled="Protect_Toggled" /><Label Text="Protect the hint with a PIN" VerticalOptions="Center" TextColor="#003326" /></HorizontalStackLayout>
+            <VerticalStackLayout x:Name="PinFields" IsVisible="False" Spacing="10">
+                <Label Text="PIN · share in person only" TextColor="#003326" /><local:CashPinEntry x:Name="Pin" />
+                <Label Text="Confirm PIN" TextColor="#003326" /><local:CashPinEntry x:Name="ConfirmPin" />
+                <Label Text="The PIN cannot be retrieved or shared by this app. Tell trusted people in person." TextColor="#404945" />
+            </VerticalStackLayout>
+            <Button Text="Save cash stash" Clicked="Save_Clicked" Style="{StaticResource NativePrimaryButton}" />
+        </VerticalStackLayout>
+    </local:NativeScreen.ScreenContent>
+</local:NativeScreen>
+

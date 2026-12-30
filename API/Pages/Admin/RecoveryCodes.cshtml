@@ -1,0 +1,20 @@
+@page
+@model RecoveryCodesModel
+@{ ViewData["Title"] = "Recovery codes"; }
+@if (Model.Codes.Length > 0)
+{
+    <partial name="_RecoveryCodes" model="Model.Codes" />
+    <section class="card"><p>Your previous codes are no longer valid.</p><a class="button" asp-page="/Admin/CompleteSetup">I have saved these codes</a></section>
+}
+else
+{
+    <section class="card">
+        <h1>Replace recovery codes</h1><p>This generates ten new codes and invalidates every previous code. Enter your current password to continue.</p>
+        <div asp-validation-summary="All" class="errors" role="alert"></div>
+        <form method="post">
+            <label asp-for="CurrentPassword">Current password</label><input asp-for="CurrentPassword" autocomplete="current-password" maxlength="128" required />
+            <button type="submit">Generate replacement codes</button>
+        </form>
+    </section>
+}
+<a class="text-link" asp-page="/Admin/Index">Back to administration</a>

@@ -1,0 +1,7 @@
+<a class="feature-link" href="@Href"><span class="icon-tile"><Icon Name="@IconName" /></span><span><strong>@Title</strong><small>@Description</small></span><Icon Name="chevron_right" /></a>
+@code {
+    [Parameter] public string Href { get; set; } = "/";
+    [Parameter] public string IconName { get; set; } = "arrow_forward";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Description { get; set; }
+}

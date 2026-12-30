@@ -1,0 +1,7 @@
+@page "/households"
+@inject AppConnection Connection
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="H02" Section="Your households" Title="Switch household" Subtitle="Each connection keeps its own saved stock and pending changes." Back="/" BackLabel="Home" />
+@foreach(var session in Connection.Sessions){<section class="card"><h2>@(session.HouseholdName??"Household")</h2><p>@session.Server</p>@if(session.Id==Connection.Active?.Id){<span class="badge">Current household</span>}else{<button class="button primary" @onclick="()=>Select(session.Id)">Use this household</button>}</section>}
+<button class="button secondary" @onclick="Join">Join with an invitation</button>
+@code{private async Task Select(string id){await Connection.SelectAsync(id);Navigation.NavigateTo("/");}private void Join(){Connection.BeginJoin();Navigation.NavigateTo("/");}}

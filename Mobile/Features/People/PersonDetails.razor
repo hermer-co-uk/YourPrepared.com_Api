@@ -1,0 +1,34 @@
+@page "/people/new"
+@page "/people/{Id}"
+@inject ScreenWorkspace Workspace
+@inject AppConnection Connection
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="P02" Section="Manage people" Title="@(Id is null ? "Add a person" : "Person details")" Back="/people" BackLabel="People" />
+<PreviewNotice />
+@if (_loaded) {
+<form class="card screen-form" @onsubmit="Save" @onsubmit:preventDefault>
+<label>Name or nickname<input @bind="_name" maxlength="100" placeholder="e.g. Grandma" required /></label>
+<div class="form-columns"><label>Adult or child<select @bind="_age"><option value="adult">Adult</option><option value="child">Child</option></select></label>
+<label>Permissions<select @bind="_role"><option value="fullControl">Full Control</option><option value="readOnly">Read Only</option><option value="stashConsumer">Stash Consumer</option></select></label></div>
+<p class="muted small">Permissions here are a screen preview. They do not grant or change server access.</p>
+<fieldset><legend>Locations</legend>@if (!Sites.Any()) { <p>Add places first so you can assign this person.</p><a href="/locations/new">Add location</a> }
+@foreach (var place in Sites) { <label class="check-label"><input type="checkbox" checked="@_locations.Contains(place.Id)" @onchange="e => Toggle(_locations, place.Id, e)" />@place.Name</label> }</fieldset>
+<fieldset><legend>Vehicles</legend>@if (!Vehicles.Any()) { <a href="/vehicles/new">Add a vehicle</a> }
+@foreach (var vehicle in Vehicles) { <label class="check-label"><input type="checkbox" checked="@_vehicles.Contains(vehicle.Id)" @onchange="e => Toggle(_vehicles, vehicle.Id, e)" />@vehicle.Name</label> }</fieldset>
+<label>Days at each location (optional)<textarea @bind="_days" placeholder="e.g. Mum's: Mon–Wed; Dad's: Thu–Sun. Leave blank if not needed."></textarea></label>
+<div class="notice"><strong>More than one household?</strong><p>A person can belong to multiple households. Each household controls its own permissions and invitations.</p><a href="/households">View household connections</a></div>
+@if (_message is not null) { <p role="alert">@_message</p> }
+<button class="button primary" type="submit">Save person preview</button>
+</form>
+@if (Id is not null) { <div class="feature-grid"><FeatureLink Href="@($"/people/{Id}/invite")" IconName="qr_code" Title="Invitation" Description="Invite or regenerate access" /><FeatureLink Href="@($"/people/{Id}/medications")" IconName="medication" Title="Critical medications" Description="Recorded needs and supplies" /></div><a class="text-button danger" href="@($"/people/{Id}/remove")">Remove from household</a> }
+}
+@code {
+ [Parameter] public string? Id { get; set; }
+ private bool _loaded; private string _name="", _age="adult", _role="fullControl", _days=""; private string? _message;
+ private HashSet<string> _locations=[], _vehicles=[];
+ private IEnumerable<LocationScreenDraft> Sites => Workspace.Data.Locations.Where(value => value.Kind != "vehicle");
+ private IEnumerable<LocationScreenDraft> Vehicles => Workspace.Data.Locations.Where(value => value.Kind == "vehicle");
+ protected override async Task OnParametersSetAsync() { if(new Uri(Navigation.Uri).AbsolutePath.EndsWith("/new"))Id=null; await Workspace.LoadAsync(); var value=Workspace.Data.People.FirstOrDefault(p=>p.Id==Id); _name=value?.Name??""; _age=value?.AgeGroup??"adult"; _role=value?.Role??"fullControl"; _days=value?.LocationDays??""; _locations=value?.LocationIds.ToHashSet()??[]; _vehicles=value?.VehicleIds.ToHashSet()??[]; _loaded=true; }
+ private static void Toggle(HashSet<string> values,string id,ChangeEventArgs e) { if(e.Value is true)values.Add(id);else values.Remove(id); }
+ private async Task Save() { if(string.IsNullOrWhiteSpace(_name))return; try { var id=Id??Guid.NewGuid().ToString("N"); await Workspace.SavePersonAsync(new(id,_name.Trim(),_age,_role,_locations.ToArray(),_vehicles.ToArray(),_days)); Navigation.NavigateTo($"/people/{id}"); _message="Person preview saved on this phone."; } catch(IOException){_message="Could not save the preview. Check device storage.";} }
+}

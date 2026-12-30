@@ -1,0 +1,10 @@
+@page "/people/invite"
+@page "/people/{PersonId}/invite"
+@inject ScreenWorkspace Workspace
+<ScreenHeading ScreenId="P03" Section="People" Title="Invite someone" Subtitle="Let them join without a password or email address." Back="/people" BackLabel="People" />
+<PreviewNotice Text="App-generated invitations are not connected yet. Real invitations can currently be generated in server administration." />
+<section class="card screen-form"><label>Person<select @bind="_person"><option value="">Choose a person</option>@foreach(var p in Workspace.Data.People){<option value="@p.Id">@p.Name</option>}</select></label>
+<div class="preview-qr"><Icon Name="qr_code_2" /></div><p class="muted small">The generated QR code will appear here.</p>
+<div class="screen-actions"><button class="button primary" disabled>Generate invitation</button><button class="button secondary" disabled>Regenerate invitation</button></div><label>Shareable invitation link<input readonly placeholder="Your invitation link will appear here" /></label><button class="button secondary" disabled><Icon Name="share" />Share link</button></section>
+<section class="notice"><strong>One invitation, one person</strong><p>Regenerating an invitation will keep their identity and permissions. Lost-device access controls will be added with this feature.</p></section>
+@code { [Parameter]public string? PersonId{get;set;} private string _person=""; protected override async Task OnParametersSetAsync(){await Workspace.LoadAsync();_person=PersonId??"";} }

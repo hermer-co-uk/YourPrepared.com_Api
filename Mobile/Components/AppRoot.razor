@@ -1,0 +1,26 @@
+@implements IDisposable
+@inject AppConnection Connection
+@if (!Connection.Initialized || Connection.Resetting)
+{
+ <main class="page-content"><h1>@(Connection.Resetting ? "Resetting app…" : "Opening YourPrepared…")</h1></main>
+}
+else
+{
+ <Router AppAssembly="@typeof(MauiProgram).Assembly" @key="Connection.Active?.Id">
+  <Found Context="routeData">
+   @if(Connection.ShowJoin){<LayoutView Layout="@typeof(EntryLayout)"><Prepper.Features.Welcome.Welcome Revision="Connection.Revision" /></LayoutView>}
+   else if(Attribute.IsDefined(routeData.PageType,typeof(PublicScreenAttribute))){<RouteView RouteData="routeData" DefaultLayout="@typeof(EntryLayout)" />}
+   else if(Connection.Active is null){<LayoutView Layout="@typeof(EntryLayout)"><Prepper.Features.Welcome.Welcome Revision="Connection.Revision" /></LayoutView>}
+   else if(!Connection.Active.MembershipKnown || Connection.Active.HouseholdId is null || !Connection.Active.ResourcesReviewed || !Connection.Active.MapsReviewed){<LayoutView Layout="@typeof(EntryLayout)"><Prepper.Features.LocalResources.JoinSetup @key="Connection.Active.Id" /></LayoutView>}
+   else{<RouteView RouteData="routeData" DefaultLayout="@typeof(StashLayout)" />}
+   <FocusOnNavigate RouteData="routeData" Selector="h1" />
+  </Found>
+  <NotFound><LayoutView Layout="@typeof(EntryLayout)"><h1>Page unavailable</h1><a class="button primary" href="/">Return home</a></LayoutView></NotFound>
+ </Router>
+}
+@code{
+ protected override async Task OnInitializedAsync(){Connection.Changed+=Changed;await Connection.InitializeAsync();}
+ private void Changed()=>_ = InvokeAsync(StateHasChanged);
+ public void Dispose()=>Connection.Changed-=Changed;
+}
+

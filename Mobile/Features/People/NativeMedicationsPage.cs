@@ -1,0 +1,12 @@
+using PrepperApiModels;
+namespace Prepper;
+
+internal sealed class NativeMedicationsPage : NativeScreen
+{
+    private readonly string? personId; private PersonScreenDraft[] people = []; private Picker? person; private readonly Entry name = NativeControls.Input("Medication name"), strength = NativeControls.Input("e.g. 50 mg per tablet"), dose = NativeControls.Input("Recorded daily use"), quantity = NativeControls.Input("Stock quantity", "1", Keyboard.Numeric), expiry = NativeControls.Input("YYYY-MM-DD (optional)"); private readonly Picker unit = NativeControls.Choice("Unit", ["tablets", "capsules", "ml", "units", "inhalers"], "tablets"); private readonly VerticalStackLayout list = new() { Spacing = 12 };
+    public NativeMedicationsPage(NativeAppNavigator app, string? personId = null) : base(app, "Critical medications", "Record the person's existing prescription and stock.") { this.personId = personId; }
+    protected override async Task LoadAsync() { await App.Workspace.LoadAsync(); Body.Clear(); Preview(); people = App.Workspace.Data.People; person = NativeControls.Choice("Person", people.Select(p => p.Name), people.FirstOrDefault(p => p.Id == personId)?.Name ?? people.FirstOrDefault()?.Name); person.SelectedIndexChanged += (_, _) => Render(); Field("Person", person); Body.Add(list); Field("Medication name", name); Field("Strength", strength); Field("Recorded dose / daily use", dose); Field("Stock quantity", quantity); Field("Unit", unit); Field("Expiry", expiry); Body.Add(Button("Save medication preview", Save)); Render(); }
+    private string? Selected => person?.SelectedIndex is >= 0 ? people[person.SelectedIndex].Id : null;
+    private void Render() { list.Clear(); foreach (var med in App.Workspace.Data.Medicines.Where(v => v.PersonId == Selected)) list.Add(NativeControls.Card(NativeControls.Text(med.Name, true), NativeControls.Text($"{med.Strength} · {med.RecordedDose} · {med.Quantity:G29} {med.Unit}"))); }
+    private async Task Save() { if (Selected is not { } id || NativeControls.Clean(name.Text) is not { } title || NativeControls.Clean(dose.Text) is not { } daily || !NativeControls.Quantity(quantity.Text, out var count)) throw new InvalidOperationException("Choose a person and enter the medication, daily use and positive quantity."); await App.Workspace.SaveMedicineAsync(new(Guid.NewGuid().ToString("N"), id, title, strength.Text ?? "", daily, count, (string)unit.SelectedItem, NativeControls.Date(expiry))); name.Text = ""; Render(); Status("Medication preview saved on this phone."); }
+}

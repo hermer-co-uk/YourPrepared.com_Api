@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ApiModels/ApiModels.csproj" />
+  <Project Path="Mobile/Mobile.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="Mobile.Tests/Mobile.Tests.csproj" />
+</Solution>

@@ -1,0 +1,11 @@
+@page "/consume"
+@inject StashUiSession Session
+@inject DeviceCaptureService Device
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="C01" Section="Stock out" Title="Consume or remove" Subtitle="Choose the resource and the location you're taking it from." Back="/" BackLabel="Home" />
+<section class="card screen-form"><button class="button primary" disabled="@_busy" @onclick="Scan"><Icon Name="barcode_scanner" />Scan barcode</button><label>Find an item<input @bind="_search" @bind:event="oninput" placeholder="Search your stock" /></label><LocationSelect /></section>
+@if(_message is not null){<p class="notice" role="status">@_message</p>}
+@if(!Items.Any()){<EmptyScreen Title="No matching stock" Description="Choose another location, change your search, or add stock first." Href="/inventory" Action="View inventory" />}
+@foreach(var group in Items){<a class="screen-list-item" href="@($"/consume/{Uri.EscapeDataString(group.Key)}")"><span class="icon-tile"><Icon Name="inventory_2" /></span><div><h2>@group.First().ProductName</h2><p>@string.Join(" · ",group.GroupBy(l=>l.Unit).Select(v=>$"{v.Sum(l=>l.AvailableQuantity):G29} {v.Key}"))</p></div><Icon Name="chevron_right" /></a>}
+<a class="text-button" href="/consume/equipment">Remove equipment preview</a>
+@code{private string _search="";private bool _busy;private string? _message;private IEnumerable<IGrouping<string,StockLot>> Items=>Session.Stock.Where(lot=>(lot.ProductName??"").Contains(_search,StringComparison.OrdinalIgnoreCase)).GroupBy(lot=>lot.ProductId);private async Task Scan(){_busy=true;try{var scan=await Device.ScanAsync(Session.Api);if(scan.Barcode is not{} code)return;var product=await Session.Api.LookupAsync(code);if(product?.Id is{} id&&Session.Stock.Any(lot=>lot.ProductId==id))Navigation.NavigateTo($"/consume/{Uri.EscapeDataString(id)}");else _message="This product is not in stock at the selected location.";}catch(Exception exception)when(exception is IOException or HttpRequestException or PermissionException or FeatureNotSupportedException or PrepperApiException){_message=exception.Message;}finally{_busy=false;}}}

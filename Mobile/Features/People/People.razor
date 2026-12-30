@@ -1,0 +1,13 @@
+@page "/people"
+@inject ScreenWorkspace Workspace
+<ScreenHeading ScreenId="P01" Section="Household" Title="People" Subtitle="People, their places and the supplies they rely on." Back="/" BackLabel="Home"><a class="button primary" href="/people/new"><Icon Name="person_add" />Add person</a></ScreenHeading>
+<PreviewNotice />
+<div class="section-links"><a href="/people/map">View everyone on map</a><a href="/households">Household memberships</a></div>
+@if (Workspace.Data.People.Length == 0) { <EmptyScreen IconName="groups" Title="Who's in your household?" Description="Add people, assign their locations and vehicles, then review their permissions." Href="/people/new" Action="Add a person preview" /> }
+<div class="screen-list">@foreach (var person in Workspace.Data.People) {
+<a class="screen-list-item" href="@($"/people/{person.Id}")"><span class="icon-tile"><Icon Name="person" /></span><div><h2>@person.Name</h2><p>@(person.AgeGroup == "child" ? "Child" : "Adult") · @Role(person.Role)</p><p>@person.LocationIds.Length locations · @person.VehicleIds.Length vehicles</p></div><span class="draft-label">Preview</span><Icon Name="chevron_right" /></a>
+}</div>
+@code {
+ protected override Task OnInitializedAsync() => Workspace.LoadAsync();
+ private static string Role(string role) => role switch { "fullControl" => "Full Control", "readOnly" => "Read Only", _ => "Stash Consumer" };
+}

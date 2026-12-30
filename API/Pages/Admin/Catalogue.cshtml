@@ -1,0 +1,34 @@
+@page
+@model CatalogueModel
+@{ ViewData["Title"] = "Product catalogue"; }
+<section class="intro"><span class="eyebrow">Server administration</span><h1>Product catalogue</h1>
+<p>@(Model.Installed ? "A product catalogue is installed. Download a newer copy to update it." : "Install the Open Food Facts catalogue to look up products by barcode.")</p></section>
+<section class="notice"><strong>Allow up to an hour for the catalogue import.</strong> Downloading, restoring products and building the barcode index can take a long time. Keep the API running until completion.</section>
+<section class="card">
+    <h2>Import status</h2>
+    <p id="import-state">@Model.Import.State</p>
+    <p id="import-message" role="status">@Model.Import.Message</p>
+    <p id="import-progress"></p>
+    <p id="import-elapsed"></p>
+    <details open><summary>Recent import activity</summary><ol id="import-activity">
+    @foreach (var message in Model.Import.ProgressMessages) { <li>@message</li> }
+    </ol></details>
+    <p id="import-count">@(Model.Import.ProductCount is long count ? $"{count:N0} products" : "")</p>
+    <p id="import-success">@(Model.Import.LastSuccessfulImportAt is { } date ? $"Last successful import: {date:u}" : "")</p>
+</section>
+
+<section class="card">
+    <div asp-validation-summary="All" class="errors" role="alert"></div>
+    <form method="post">
+        <label asp-for="DownloadUrl">MongoDB dump download URL</label>
+        <input asp-for="DownloadUrl" type="url" required maxlength="4096" />
+        <p>Use a gzip-compressed mongodump archive containing off.products. The default URL downloads the current Open Food Facts dump.</p>
+        <p>Allow space for the downloaded archive and the imported database. Updating also needs space for both the existing and new catalogue until the replacement is ready.</p>
+        <p>Your current catalogue stays available during the import. Accounts, households, stock and manually added products are kept.</p>
+        <button id="start-import" type="submit" disabled="@Model.Import.Running">@(Model.Installed ? "Update catalogue" : "Install catalogue")</button>
+    </form>
+    <p>You can leave this page and return to check progress. Keep the API running until the import finishes.</p>
+    <p>Product data from <a href="https://world.openfoodfacts.org/">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. <a href="https://world.openfoodfacts.org/data">Download information</a>.</p>
+</section>
+<a class="text-link" asp-page="/Admin/Index">Back to administration</a>
+<script src="~/catalogue.js" asp-append-version="true"></script>

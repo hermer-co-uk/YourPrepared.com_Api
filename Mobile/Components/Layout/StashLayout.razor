@@ -1,0 +1,95 @@
+@inject ScreenWorkspace Workspace
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject StashUiSession Session
+@inject AppConnection Connection
+@inject DeviceCaptureService Device
+@inject NavigationManager Navigation
+
+<div class="app-shell">
+    <header class="app-header">
+        <a class="brand" href="/" aria-label="YourPrepared home">
+            <span class="brand-mark"><Icon Name="eco" /></span>
+            <span><strong>YourPrepared</strong><small><span class="status-dot"></span>@(Session.Syncing ? "Syncing…" : "Personal stash")</small></span>
+        </a>
+        <div class="header-actions">
+            <button class="icon-button" aria-label="Sync details" @onclick="OpenSync"><Icon Name="sync" /></button>
+            <button class="icon-button" aria-label="Settings" @onclick="OpenSettings"><Icon Name="settings" /></button>
+        </div>
+    </header>
+    <main class="page-content" id="main-content">
+        @if (Session.Notice is { } notice)
+        {
+            <div class="notice" role="status"><span>@notice</span><button class="icon-button" aria-label="Dismiss message" @onclick="() => Session.Notify(null)"><Icon Name="close" /></button></div>
+        }
+        @Body
+    </main>
+    <nav class="bottom-nav" aria-label="Main navigation">
+        <NavLink href="/" Match="NavLinkMatch.All"><Icon Name="grid_view" /><span>Overview</span></NavLink>
+        <NavLink href="/locations"><Icon Name="location_on" /><span>Locations</span></NavLink>
+        <NavLink href="/add" class="add-tab" aria-label="Add resource"><span class="add-circle"><Icon Name="add" /></span><span>Add</span></NavLink>
+        <NavLink href="/people"><Icon Name="groups" /><span>People</span></NavLink>
+        <NavLink href="/resources"><Icon Name="library_books" /><span>Resources</span></NavLink>
+    </nav>
+</div>
+
+@code {
+    private readonly CancellationTokenSource _stop = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += OnChanged;
+        Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
+        await Workspace.LoadAsync();
+        await RefreshAsync();
+        _ = PollAsync();
+    }
+
+    private async Task PollAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_stop.Token)) await InvokeAsync(RefreshAsync);
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (Connection.Resetting || Connection.Active is null || Connection.ShowJoin) return;
+        try
+        {
+            await Session.LoadLocalAsync();
+            await Session.RefreshAsync();
+        }
+        catch (OperationCanceledException) when (Connection.Resetting || Connection.Active is null) { }
+        catch (Exception exception) when (exception is IOException or System.Text.Json.JsonException)
+        {
+            Session.Notify("The saved stash could not be read or updated. Check device storage and try again.");
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs args) => _ = InvokeAsync(RefreshAsync);
+
+    private async Task OpenSettings()
+    {
+        Navigation.NavigateTo("/settings");
+        await Task.CompletedTask;
+    }
+
+    private async Task OpenSync()
+    {
+        await Device.OpenSyncAsync(Session.Api);
+    }
+
+    public void Dispose()
+    {
+        Session.Changed -= OnChanged;
+        Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+}
+

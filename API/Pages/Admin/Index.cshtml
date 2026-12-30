@@ -1,0 +1,33 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Administration"; }
+<section class="intro"><span class="eyebrow">Server administration</span><h1>Hello, @User.Identity?.Name.</h1><p>Configure this server and its shared services. Manage households and personal resources in the app.</p></section>
+@if (Model.AccountSetupRequired)
+{
+    <section class="notice"><h2>Finish account setup</h2><p>Confirm that your recovery codes are saved.</p><a class="button" asp-page="/Admin/CompleteSetup">Continue setup</a></section>
+}
+@if (Model.ServerSetupRequired && !Model.AccountSetupRequired)
+{
+    <section class="notice"><h2>Configure this server</h2><p>Set the URL apps will use and choose single- or multi-household mode.</p><a class="button" asp-page="/Admin/Server">Continue server setup</a></section>
+}
+@if (!Model.ServerSetupRequired && Model.Server.HouseholdMode == "single")
+{
+    <section class="card"><h2>Invite someone to this server</h2><p>Create their app identity and permissions. Households, locations and vehicles are set up in the app.</p><a class="button" asp-page="/Admin/Invite">Invite</a></section>
+}
+<section class="card"><h2>Server configuration</h2><p>@Model.Server.PublicUrl</p><p>@(Model.Server.HouseholdMode == "multi" ? "Multiple households" : "Single household")</p><a asp-page="/Admin/Server">Change server settings</a></section>
+<section class="card">
+    <h2>Local account</h2><p>Server administrator · Password sign-in · Recovery codes only</p>
+    <div class="links"><a asp-page="/Admin/Password">Change password</a><a asp-page="/Admin/RecoveryCodes">Replace recovery codes</a></div>
+</section>
+<div class="grid">
+    <section class="card"><span class="eyebrow">Product catalogue</span><h2>@Model.Capabilities.Features.ProductCatalogue.Status</h2><p>Download and manage the Open Food Facts product catalogue.</p><a class="button" asp-page="/Admin/Catalogue">@(Model.Capabilities.Features.ProductCatalogue.Ready ? "Update catalogue" : "Install catalogue")</a></section>
+    <section class="card"><span class="eyebrow">OpenAI compatible End Point credentials</span><h2>@(Model.AiSettings.Ready ? "Enabled" : Model.AiSettings.Configured ? "Disabled" : "Not configured")</h2><p>Server-wide default endpoint, model and API key.</p><a class="button" asp-page="/Admin/Llm">Configure credentials</a></section>
+</div>
+<section class="card"><h2>Offline maps</h2><p>Server-hosted regional map packs for mobile download.</p><a class="button" asp-page="/Admin/Maps">Manage map packs</a></section>
+<a href="/api/capabilities">View server capabilities</a>
+
+
+
+
+
+

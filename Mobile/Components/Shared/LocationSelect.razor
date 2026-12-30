@@ -1,0 +1,17 @@
+@inject StashUiSession Session
+
+<label class="location-select">
+    <Icon Name="location_on" />
+    <span class="visually-hidden">Stock location</span>
+    <select value="@Session.Location" @onchange="Changed">
+        <option value="">All locations (@Session.Locations.Length)</option>
+        @foreach (var location in Session.Locations)
+        {
+            <option value="@location">@location</option>
+        }
+    </select>
+</label>
+
+@code {
+    private void Changed(ChangeEventArgs args) => Session.SelectLocation(args.Value?.ToString() ?? "");
+}

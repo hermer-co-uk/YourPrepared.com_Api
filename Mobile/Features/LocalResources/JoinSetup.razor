@@ -1,0 +1,52 @@
+@* W08 / O01 / D01 · Finish joining and acknowledge planned resource downloads. *@
+@inject AppConnection Connection
+@inject StashUiSession Session
+@inject DeviceCaptureService Device
+@inject NavigationManager Navigation
+
+<h1>Finish connecting</h1>
+<p>@Connection.Active?.Server</p>
+@if (Connection.Message is { } notice) { <p class="notice" role="alert">@notice</p> }
+@if (_error is not null) { <p class="notice" role="alert">@_error</p> }
+@if (_busy) { <p role="status">Connecting and loading household details…</p> }
+else if (Connection.Active is { MembershipKnown: false })
+{ <button class="button primary" @onclick="Refresh">Retry connection</button> }
+else if (Connection.Active?.HouseholdId is null)
+{
+    @if (Connection.Active?.Account?.CanCreateHousehold == true)
+    {
+        <section class="card"><h2>Set up your household</h2><label for="household-name">Household name</label>
+        <input id="household-name" @bind="_name" maxlength="100" placeholder="My household" />
+        <button class="button primary" disabled="@string.IsNullOrWhiteSpace(_name)" @onclick="Create">Create household</button>
+        <p>Detailed location, vehicle and people setup will be added to the app wizard.</p></section>
+    }
+    else { <p>Your app access is saved. Ask the household owner to assign you to a household, then retry.</p><button class="button primary" @onclick="Refresh">Retry connection</button> }
+}
+else if (Connection.Active?.MapsReviewed != true)
+{ <OfflineMaps OnContinue="CompleteMaps" /> }
+else
+{
+    <section class="card"><h2>Download local resources</h2><p>Your household stock and saved products will be kept on this phone for offline use.</p>
+    <ul><li>Local AI — recommended; download support coming later.</li><li>Resource pack — contents to be determined.</li></ul>
+    <button class="button primary" @onclick="Continue">Continue to Home</button><button class="text-button" @onclick="Continue">Skip additional resources for now</button></section>
+}
+<button class="text-button" disabled="@_busy" @onclick="Device.OpenSettingsAsync">Settings</button>
+
+@code {
+    private bool _busy;
+    private string? _error;
+    private string _name = "";
+    protected override Task OnInitializedAsync() => Refresh();
+    private Task Refresh() => Run(Connection.RefreshMembershipAsync);
+    private Task Create() => Run(() => Connection.CreateHouseholdAsync(_name));
+    private Task CompleteMaps() => Run(() => Connection.CompleteMapsAsync());
+    private Task Continue() => Run(async () => { await Session.RefreshAsync(); if (Session.Data.StashId.Length == 0) throw new InvalidOperationException("Your access is saved, but household stock has not downloaded yet. Check the connection and try again."); await Connection.CompleteResourcesAsync(); Navigation.NavigateTo("/"); });
+    private async Task Run(Func<Task> action)
+    {
+        _busy = true; _error = null;
+        try { await action(); }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException or System.Text.Json.JsonException)
+        { _error = exception is HttpRequestException ? "Could not reach the server. Your saved app access is kept; check your connection and retry." : exception.Message; }
+        finally { _busy = false; }
+    }
+}

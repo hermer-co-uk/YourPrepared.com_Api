@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Prepper.ScreenFrame">
+    <Grid RowDefinitions="Auto,*" BackgroundColor="#E9FEF4">
+        <VerticalStackLayout Grid.Row="0" Padding="20,12" Spacing="6">
+            <Label x:Name="Heading" FontSize="26" FontAttributes="Bold" TextColor="#003326" />
+            <Label x:Name="Subtitle" FontSize="14" TextColor="#404945" />
+            <ActivityIndicator x:Name="Progress" IsVisible="False" IsRunning="False" Color="#184A3B" />
+            <Label x:Name="Status" IsVisible="False" TextColor="#7A3E11" FontSize="14" />
+        </VerticalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="Fields" Padding="20,4,20,32" Spacing="16"
+                                 MaximumWidthRequest="640" HorizontalOptions="Fill" />
+        </ScrollView>
+    </Grid>
+</ContentView>

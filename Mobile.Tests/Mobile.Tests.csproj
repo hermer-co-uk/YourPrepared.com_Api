@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ApiModels/ApiModels.csproj" />
+    <Compile Include="../Mobile/Services/Cash/CashClient.cs" Link="CashClient.cs" />
+    <Compile Include="../Mobile/Services/Api/PrepperApiException.cs" Link="PrepperApiException.cs" />
+    <Compile Include="../Mobile/Navigation/NativeStartup.cs" Link="NativeStartup.cs" />
+    <Compile Include="../Mobile/Navigation/NativeRoutes.cs" Link="NativeRoutes.cs" />
+    <Compile Include="../Mobile/Navigation/NativeScreenCatalog.cs" Link="NativeScreenCatalog.cs" />
+    <Compile Include="../Mobile/State/ScreenWorkspace.cs" Link="ScreenWorkspace.cs" />
+    <Compile Include="../Mobile/Services/Accounts/AppConnection.cs" Link="AppConnection.cs" />
+    <Compile Include="../Mobile/Services/Accounts/InvitationLink.cs" Link="InvitationLink.cs" />
+    <Compile Include="../Mobile/Services/Preparedness/FoodEnergy.cs" Link="FoodEnergy.cs" />
+    <Compile Include="../Mobile/Services/Maps/OfflineMapService.cs" Link="OfflineMapService.cs" />
+  </ItemGroup>
+</Project>
+
+
+

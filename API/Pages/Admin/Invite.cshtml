@@ -1,0 +1,34 @@
+@page
+@model InviteModel
+@{ ViewData["Title"] = "Invite someone"; }
+<section class="intro"><span class="eyebrow">Single-household server</span><h1>Invite someone</h1><p>No email address or password is needed. This invitation creates app access, not server administrator access.</p></section>
+@if (Model.Invitation is { } invitation)
+{
+    <section class="card"><h2>Invitation for @invitation.Name</h2>
+    <img src="@Model.QrDataUrl" alt="Invitation QR code" style="width: min(100%, 360px); height: auto" />
+    <p>Scan with YourPrepared, or share this link. It can be accepted once and expires @invitation.ExpiresAtUtc.ToString("u").</p>
+    <label for="invite-link">Invitation link</label><input id="invite-link" value="@invitation.InviteLink" readonly />
+    <p>Anyone with this invitation can join as this person. Share it only with them.</p></section>
+}
+else
+{
+    <section class="card"><div asp-validation-summary="All" class="errors" role="alert"></div><form method="post">
+    <label asp-for="Input.Name">Name</label><input asp-for="Input.Name" maxlength="100" required />
+    <label asp-for="Input.Nickname">Nickname (optional)</label><input asp-for="Input.Nickname" maxlength="100" />
+    <label asp-for="Input.AgeGroup">Adult or child</label><select asp-for="Input.AgeGroup"><option value="adult">Adult</option><option value="child">Child</option></select>
+    <label asp-for="Input.Role">Permissions</label><select asp-for="Input.Role"><option value="fullControl">Full Control</option><option value="readOnly">Read Only</option><option value="stashConsumer">Stash Consumer</option></select>
+    @if (Model.Choices.Households.Length == 0)
+    { <p>No household has been created yet. The first person can set up households, locations and vehicles in the app with Full Control.</p> }
+    else
+    {
+        <fieldset><legend>Households</legend>@foreach (var choice in Model.Choices.Households)
+        { <label class="check"><input type="checkbox" name="Input.HouseholdIds" value="@choice.Id" checked="@Model.Input.HouseholdIds.Contains(choice.Id)" />@choice.Name</label> }</fieldset>
+    }
+    @if (Model.Choices.Vehicles.Length > 0)
+    {
+        <fieldset><legend>Vehicles (select their household too)</legend>@foreach (var choice in Model.Choices.Vehicles)
+        { <label class="check"><input type="checkbox" name="Input.VehicleIds" value="@choice.Id" checked="@Model.Input.VehicleIds.Contains(choice.Id)" />@choice.Name</label> }</fieldset>
+    }
+    <button type="submit">Generate invitation QR code</button></form></section>
+}
+<a asp-page="/Admin/Index">Back to administration</a>

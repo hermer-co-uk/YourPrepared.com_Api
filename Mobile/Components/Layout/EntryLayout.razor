@@ -1,0 +1,3 @@
+@inject AppConnection Connection
+@inherits LayoutComponentBase
+<div class="app-shell entry-shell"><header class="app-header"><a class="brand" href="/welcome" @onclick="Connection.CancelJoin"><span class="brand-mark"><Icon Name="eco" /></span><span><strong>YourPrepared</strong><small>Prepare together. Keep it close.</small></span></a><a class="icon-button" href="/screens" @onclick="Connection.CancelJoin" aria-label="Screen guide"><Icon Name="account_tree" /></a></header><main class="page-content">@Body</main></div>

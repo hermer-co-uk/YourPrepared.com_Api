@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Style x:Key="NativePrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="#003326" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="MinimumHeightRequest" Value="50" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+    <Style x:Key="NativeSecondaryButton" TargetType="Button" BasedOn="{StaticResource NativePrimaryButton}">
+        <Setter Property="BackgroundColor" Value="White" />
+        <Setter Property="TextColor" Value="#003326" />
+        <Setter Property="BorderColor" Value="#D4E9DC" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+    <Style x:Key="NativeTextButton" TargetType="Button" BasedOn="{StaticResource NativeSecondaryButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+    </Style>
+</ResourceDictionary>
+

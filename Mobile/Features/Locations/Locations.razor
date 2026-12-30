@@ -1,0 +1,11 @@
+@page "/locations"
+@page "/vehicles"
+@inject ScreenWorkspace Workspace
+@inject StashUiSession Session
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="L01" Section="Household" Title="@(VehiclesOnly ? "Vehicles" : "Locations and vehicles")" Subtitle="Choose where resources are stored, including mobile stashes." Back="/" BackLabel="Home"><a class="button primary" href="@(VehiclesOnly?"/vehicles/new":"/locations/new")"><Icon Name="add" />Add</a></ScreenHeading>
+<PreviewNotice Text="Location and vehicle details are previews on this phone. Existing stock is still read from your synced household." />
+<div class="screen-filter"><a href="/locations">All places</a><a href="/vehicles">Vehicles</a><a href="/vehicles/new">Add vehicle</a></div>
+@if(!Entries.Any()){<EmptyScreen IconName="location_on" Title="Where do you keep your supplies?" Description="Start with a home, another property, or a vehicle." Href="/locations/new" Action="Add location preview" />}
+<div class="screen-list">@foreach(var place in Entries){<a class="screen-list-item" href="@($"/locations/{Uri.EscapeDataString(place.Id)}")"><span class="icon-tile"><Icon Name="@(place.Kind=="vehicle"?"directions_car":"home_pin")" /></span><div><h2>@place.Name</h2><p>@(place.Kind=="vehicle"?"Vehicle · Mobile":place.Kind=="mobile"?"Mobile location":"Fixed location")</p></div><Icon Name="chevron_right" /></a>}</div>
+@code{private bool VehiclesOnly=>new Uri(Navigation.Uri).AbsolutePath=="/vehicles";private IEnumerable<LocationScreenDraft> Entries=>Workspace.Data.Locations.Concat(Session.Data.Lots.Select(lot=>lot.Location).Where(value=>!string.IsNullOrWhiteSpace(value)&&!Workspace.Data.Locations.Any(p=>p.Name==value)).Distinct().Select(value=>new LocationScreenDraft(value!,value!,"From existing stock"))).Where(value=>!VehiclesOnly||value.Kind=="vehicle");protected override Task OnInitializedAsync()=>Workspace.LoadAsync();}

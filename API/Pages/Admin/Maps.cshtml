@@ -1,0 +1,8 @@
+@page
+@model MapsModel
+@{ ViewData["Title"] = "Offline map packs"; }
+<section class="intro"><span class="eyebrow">Server resources</span><h1>Offline map packs</h1><p>Host regional PMTiles extracts here. Phones download the region they choose, not the planet archive.</p></section>
+<section class="card"><h2>Map directory</h2><code>@Model.DirectoryPath</code><p>On the Windows development machine, run <code>./scripts/Get-DevonMap.ps1</code> from the solution folder. Compose mounts <code>data/maps</code> read-only into the API. Refresh this page after extraction.</p></section>
+@if (Model.Regions.Length == 0) { <section class="notice">No map packs are installed yet.</section> }
+@foreach (var region in Model.Regions) { <section class="card"><h2>@region.Name</h2><p>@region.Version · Zoom @region.MinZoom–@region.MaxZoom · @((region.SizeBytes / 1048576d).ToString("N1")) MB</p><p>@region.Attribution</p></section> }
+<a asp-page="/Admin/Index">Back to administration</a>

@@ -1,0 +1,6 @@
+@page "/resources/chat"
+<ScreenHeading ScreenId="R06" Section="Resources" Title="Local AI chat" Subtitle="A conversation layout for an on-device assistant." Back="/resources" BackLabel="Resources" />
+<PreviewNotice Text="Chat is a screen preview. No model is running and messages are not sent or saved." />
+<div class="chat-preview"><div class="chat-bubble">When a local model is installed, you will be able to ask questions here.</div>@if(_sent.Length>0){<div class="chat-bubble">@_sent</div><p class="muted" role="status">Message preview only. Connect the local model in a later feature pass.</p>}</div>
+<form class="card screen-form" @onsubmit="Send" @onsubmit:preventDefault><label>Your message<textarea @bind="_message" placeholder="Ask about your supplies or resources"></textarea></label><button class="button primary" disabled="@string.IsNullOrWhiteSpace(_message)">Preview message</button><a href="/downloads/ai">Local AI download options</a></form>
+@code{private string _message="",_sent="";private void Send(){_sent=_message;_message="";}}

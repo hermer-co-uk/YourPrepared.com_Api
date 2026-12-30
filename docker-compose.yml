@@ -1,0 +1,34 @@
+services:
+  api:
+    image: ${DOCKER_REGISTRY-}api
+    build:
+      context: .
+      dockerfile: API/Dockerfile
+    environment:
+      Mongo__Host: mongo
+      Maps__Directory: /data/maps
+      PrepperMongoPassword: ${PrepperMongoPassword:?Set PrepperMongoPassword in .env}
+    volumes:
+      - ${MAPS_DIRECTORY:-./data/maps}:/data/maps:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: prepper_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${PrepperMongoPassword:?Set PrepperMongoPassword in .env}
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--host", "mongo", "--quiet", "--eval", "quit(db.adminCommand({ ping: 1 }).ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  mongo_data:

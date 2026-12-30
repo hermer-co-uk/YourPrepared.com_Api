@@ -1,0 +1,66 @@
+@* H01 · Home / overview — see docs/screen-map.md. *@
+@page "/"
+@implements IDisposable
+@inject StashUiSession Session
+@inject DeviceCaptureService Device
+
+<section class="scope-card card">
+    <div class="row"><h1><span class="status-dot"></span>Your stash</h1><button class="text-button" @onclick="Sync"><Icon Name="cloud_sync" />Sync</button></div>
+    <LocationSelect />
+    <p class="muted small">@Session.Status</p>
+</section>
+<div class="feature-grid">
+<FeatureLink Href="/add" IconName="add_circle" Title="Add resources" Description="Scan food or record other supplies" />
+<FeatureLink Href="/consume" IconName="remove_circle" Title="Consume or remove" Description="Find stock and reduce a batch" />
+<FeatureLink Href="/inventory" IconName="inventory_2" Title="View stock" Description="Categories, search and product details" />
+<FeatureLink Href="/locations" IconName="location_on" Title="Locations and vehicles" Description="Places, mobile stashes and assignments" />
+<FeatureLink Href="/people" IconName="groups" Title="Manage people" Description="People, invitations and prescriptions" />
+<FeatureLink Href="/resources" IconName="menu_book" Title="Resources" Description="Maps, guides and local AI" />
+</div>
+<div class="section-links"><a href="/onboarding">Setup wizard preview</a><a href="/households">Switch household</a><a href="/screens">Screen guide</a></div>
+<div class="section-heading"><span>RESOURCE OVERVIEW</span><span>@Session.Stock.Select(lot => lot.ProductId).Distinct().Count() stocked products</span></div>
+<a class="resource-card card" href="/inventory?category=Food">
+    <div class="row"><div class="card-heading"><span class="icon-tile"><Icon Name="lunch_dining" /></span><div><h2>Food calories</h2><p>Recorded nutrition and package sizes</p></div></div></div>
+    <div class="big-stat">@Calories.ToString("N0") <span>kcal</span></div>
+    <p class="muted">@FoodCount food products · @MissingNutrition need nutrition or package details</p>
+    <div class="card-footer">View food and nutrition<Icon Name="arrow_forward" /></div>
+</a>
+<a class="resource-card card" href="/inventory?category=Water">
+    <div class="card-heading"><span class="icon-tile blue"><Icon Name="water_drop" /></span><div><h2>Water supplies</h2><p>@CountCategory("Water") products recorded</p></div></div>
+    <p class="muted">Drinking-water coverage needs water type and daily targets.</p>
+</a>
+<section class="resource-card card">
+    <div class="card-heading"><span class="icon-tile"><Icon Name="bolt" /></span><div><h2>Emergency power</h2><p>Battery and generator resources</p></div></div>
+    <div class="stat-grid"><div><span class="eyebrow">BATTERY</span><strong>Not configured</strong></div><div><span class="eyebrow">GENERATOR</span><strong>Not configured</strong></div></div>
+</section>
+<a class="resource-card card" href="/inventory?category=Medicine">
+    <div class="card-heading"><span class="icon-tile rose"><Icon Name="medication" /></span><div><h2>Prescription supplies</h2><p>@CountCategory("Medicine") products recorded</p></div></div>
+    <p class="muted">Personal prescription coverage will appear when requirements are configured.</p>
+</a>
+<a class="button primary full" href="/add"><Icon Name="add_circle" />Add stock</a>
+@if (Expiring.Any())
+{
+    <div class="section-heading"><span>EXPIRY NOTICES</span><span>@Expiring.Length batches</span></div>
+    @foreach (var lot in Expiring)
+    {
+        <a class="notice-card" href="@($"/product/{Uri.EscapeDataString(lot.ProductId)}")"><Icon Name="event_busy" /><div><strong>@lot.ProductName</strong><small>@(lot.Location ?? "Unspecified location")</small></div><span>@lot.BestBefore?.ToString("d MMM yyyy")</span></a>
+    }
+}
+<button class="cache-card" @onclick="() => Device.OpenSyncAsync(Session.Api)"><Icon Name="offline_bolt" /><span><strong>Saved on this phone</strong><small>@Session.Status</small></span><Icon Name="chevron_right" /></button>
+
+@code {
+    private StockLot[] Food => Session.Stock.Where(lot => string.Equals(lot.Category, "Food", StringComparison.OrdinalIgnoreCase)).ToArray();
+    private int FoodCount => Food.Select(lot => lot.ProductId).Distinct().Count();
+    private int MissingNutrition => Food.Where(lot => FoodEnergy.Kcal(Product(lot), lot.AvailableQuantity, lot.Unit) is null).Select(lot => lot.ProductId).Distinct().Count();
+    private double Calories => Food.Where(lot => lot.BestBefore is null || lot.BestBefore >= DateOnly.FromDateTime(DateTime.Today))
+        .Sum(lot => FoodEnergy.Kcal(Product(lot), lot.AvailableQuantity, lot.Unit) ?? 0);
+    private StockLot[] Expiring => Session.Stock.Where(lot => lot.BestBefore <= DateOnly.FromDateTime(DateTime.Today.AddDays(30)))
+        .OrderBy(lot => lot.BestBefore).ToArray();
+    private Product? Product(StockLot lot) => Session.Data.Products.FirstOrDefault(product => product.Id == lot.ProductId);
+    private int CountCategory(string category) => Session.Stock.Where(lot => string.Equals(lot.Category, category, StringComparison.OrdinalIgnoreCase)).Select(lot => lot.ProductId).Distinct().Count();
+    private Task Sync() => Session.RefreshAsync();
+    protected override void OnInitialized() => Session.Changed += Changed;
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Session.Changed -= Changed;
+}
+

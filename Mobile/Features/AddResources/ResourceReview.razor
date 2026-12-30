@@ -1,0 +1,12 @@
+@page "/add/review"
+@page "/add/review/{Id}"
+@inject ScreenWorkspace Workspace
+@inject StashUiSession Session
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="A11" Section="Add resource" Title="Review resource" Subtitle="Check the amount and storage location." Back="/add" BackLabel="Add resource" />
+<PreviewNotice Text="Confirming this preview saves it on your phone. Real household stock and totals are unchanged." />
+@if(Item is not { } item){<EmptyScreen Title="Nothing to review yet" Description="Enter a resource first to see its confirmation screen." Href="/add" Action="Choose resource type" />}
+else {
+<section class="card"><h2>@item.Name</h2><dl class="summary-list"><div><dt>Resource</dt><dd>@item.Kind · @item.Subtype</dd></div><div><dt>Quantity</dt><dd>@item.Quantity @item.Unit</dd></div><div><dt>Stored at</dt><dd>@item.Location</dd></div>@if(!string.IsNullOrEmpty(item.Use)){<div><dt>Use</dt><dd>@item.Use</dd></div>}@if(!string.IsNullOrEmpty(item.PersonId)){<div><dt>Person</dt><dd>@Workspace.Data.People.FirstOrDefault(p=>p.Id==item.PersonId)?.Name</dd></div><div><dt>Recorded dose</dt><dd>@item.RecordedDose</dd></div>}@if(item.OutputKw is not null){<div><dt>Output</dt><dd>@item.OutputKw kW</dd></div>}@if(item.LitresPerHour is not null){<div><dt>Fuel consumption</dt><dd>@item.LitresPerHour l/hour</dd></div>}@if(item.KwhPerDay is not null){<div><dt>Expected generation</dt><dd>@item.KwhPerDay kWh/day</dd></div>}<div><dt>Expiry</dt><dd>@(item.Expiry?.ToString("d MMM yyyy")??"Not set")</dd></div><div><dt>Reminder</dt><dd>@(item.Reminder?.ToString("d MMM yyyy")??"Not set")</dd></div><div><dt>Notes</dt><dd>@item.Notes</dd></div></dl>
+<button class="button primary full" @onclick="Save">Save resource preview</button><a class="text-button" href="@($"/add/{item.Kind}")">Back to resource form</a></section>}
+@code{[Parameter]public string? Id{get;set;}private ResourceScreenDraft? Item=>Workspace.Data.Resources.FirstOrDefault(v=>v.Id==Id)??(Id is null?Workspace.Data.Resources.LastOrDefault():null);protected override Task OnInitializedAsync()=>Workspace.LoadAsync();private async Task Save(){if(Item is not {} item)return;await Workspace.SaveResourceAsync(item with{Reviewed=true});Session.Notify("Resource preview saved on this phone. Household stock has not changed.");Navigation.NavigateTo("/");}}

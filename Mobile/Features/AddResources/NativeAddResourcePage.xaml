@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:NativeScreen xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:local="clr-namespace:Prepper"
+                    x:Class="Prepper.NativeAddResourcePage" x:ClassModifier="internal">
+    <local:NativeScreen.ScreenContent>
+        <VerticalStackLayout Spacing="12">
+            <Button Text="Food" CommandParameter="/add/food" Clicked="Navigate_Clicked" Style="{StaticResource NativePrimaryButton}" />
+            <Button Text="Water" CommandParameter="/add/water" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Fuel" CommandParameter="/add/fuel" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="General medicines" CommandParameter="/add/medicine" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Critical medicines" CommandParameter="/add/critical-medicine" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Power equipment" CommandParameter="/add/power" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Cash" CommandParameter="/cash" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+            <Button Text="Other supplies" CommandParameter="/add/supplies" Clicked="Navigate_Clicked" Style="{StaticResource NativeSecondaryButton}" />
+        </VerticalStackLayout>
+    </local:NativeScreen.ScreenContent>
+</local:NativeScreen>
+

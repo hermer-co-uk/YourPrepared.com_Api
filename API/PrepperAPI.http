@@ -1,0 +1,16 @@
+@PrepperAPI_HostAddress = http://localhost:5077
+
+GET {{PrepperAPI_HostAddress}}/api/products/3017620422003
+Accept: application/json
+
+###
+
+POST {{PrepperAPI_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "barcode": "2000000000123",
+  "name": "Example pantry item",
+  "brands": "Example",
+  "quantity": "500 g"
+}

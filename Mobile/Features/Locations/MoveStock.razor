@@ -1,0 +1,10 @@
+@page "/locations/move"
+@page "/locations/move/{ProductId}"
+@inject StashUiSession Session
+@inject ScreenWorkspace Workspace
+<ScreenHeading ScreenId="L06" Section="Inventory" Title="Move stock" Subtitle="Transfer all of an item or a specific amount between places." Back="/inventory" BackLabel="Inventory" />
+<PreviewNotice Text="Transfers are a screen preview. Confirming this view will not move or duplicate real stock." />
+<form class="card screen-form" @onsubmit="()=>_review=true" @onsubmit:preventDefault><label>Product<select @bind="_product"><option value="">Choose product</option>@foreach(var p in Session.Data.Products.Where(p=>Session.Data.Lots.Any(l=>l.ProductId==p.Id&&l.AvailableQuantity>0))){<option value="@p.Id">@p.Name</option>}</select></label>
+<div class="form-columns"><label>From<select @bind="_from"><option value="">Choose location</option>@foreach(var place in Places){<option>@place</option>}</select></label><label>To<select @bind="_to"><option value="">Choose destination</option>@foreach(var place in Places){<option>@place</option>}</select></label></div><label>Amount<select @bind="_amount"><option value="all">All available stock</option><option value="quantity">A specified quantity</option></select></label>@if(_amount=="quantity"){<label>Quantity<input type="number" min="0.001" step="any" @bind="_quantity" /></label>}<button class="button primary">Review transfer preview</button></form>
+@if(_review){<section class="notice"><h2>Transfer preview</h2><p>@(_amount=="all"?"All stock":_quantity.ToString("G29")) of @(Session.Data.Products.FirstOrDefault(v=>v.Id==_product)?.Name??"the selected product") from @_from to @_to.</p><p>Stock movement will be connected when this feature is implemented.</p></section>}
+@code{[Parameter]public string? ProductId{get;set;}private string _product="",_from="",_to="",_amount="all";private decimal _quantity=1;private bool _review;private IEnumerable<string> Places=>Session.Locations.Concat(Workspace.Data.Locations.Select(v=>v.Name)).Distinct();protected override async Task OnParametersSetAsync(){await Workspace.LoadAsync();_product=ProductId??"";_from=Session.Location;}}

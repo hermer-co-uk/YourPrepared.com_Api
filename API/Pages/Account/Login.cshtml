@@ -1,0 +1,14 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Sign in"; }
+<section class="intro"><span class="eyebrow">Your Prepper server</span><h1>Welcome back.</h1><p>Sign in with your local account.</p></section>
+<section class="card">
+    @if (Request.Query["recovered"] == "true") { <p class="notice">Password reset. Sign in with your new password.</p> }
+    <div asp-validation-summary="All" class="errors" role="alert"></div>
+    <form method="post">
+        <label asp-for="Input.UserName">Username</label><input asp-for="Input.UserName" autocomplete="username" required />
+        <label asp-for="Input.Password">Password</label><input asp-for="Input.Password" autocomplete="current-password" required />
+        <button type="submit">Sign in</button>
+    </form>
+    <a class="text-link" asp-page="/Account/Recover">Use a recovery code</a>
+</section>

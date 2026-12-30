@@ -1,0 +1,5 @@
+@page "/downloads/maps"
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="D03" Section="Offline maps" Title="Choose your offline region" Back="/downloads" BackLabel="Downloads" />
+<OfflineMaps OnContinue="Back" />
+@code{private void Back()=>Navigation.NavigateTo("/downloads");}

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Prepper</title>
+    <link rel="stylesheet" href="~/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <a class="brand" asp-page="/Index"><span class="mark">P</span><span>Prepper<small>Server administration</small></span></a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form method="post" asp-page="/Account/Logout"><button class="quiet" type="submit">Sign out</button></form>
+        }
+    </header>
+    <main>@RenderBody()</main>
+    <footer>Local accounts · Recovery codes · No email required</footer>
+</body>
+</html>

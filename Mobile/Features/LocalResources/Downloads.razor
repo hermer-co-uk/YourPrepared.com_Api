@@ -1,0 +1,6 @@
+@page "/downloads"
+@attribute [PublicScreen]
+@inject AppConnection Connection
+<ScreenHeading ScreenId="D01" Section="Offline ready" Title="Download local resources" Subtitle="Choose what to keep on your phone. You can revisit this screen later." Back="/" BackLabel="Home" />
+<div class="screen-list"><FeatureLink Href="/downloads/maps" IconName="map" Title="Regional maps" Description="Download a server-hosted PMTiles region" /><FeatureLink Href="/downloads/ai" IconName="offline_bolt" Title="Local AI — recommended" Description="Model download and device test preview" /><FeatureLink Href="/downloads/packs" IconName="download" Title="Resource packs" Description="Medical, survival and reference pack preview" /></div>
+<section class="card"><h2>Your choice</h2><p>Maps can already be downloaded after joining a server. Other download types are still being prepared.</p><a class="button primary" href="@(Connection.Active is null?"/welcome":"/")">Continue</a><a class="text-button" href="@(Connection.Active is null?"/welcome":"/")">Skip additional downloads</a></section>

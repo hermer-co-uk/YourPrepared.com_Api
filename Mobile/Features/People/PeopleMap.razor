@@ -1,0 +1,7 @@
+@page "/people/map"
+@inject ScreenWorkspace Workspace
+<ScreenHeading ScreenId="P05" Section="People" Title="Everyone on the map" Back="/people" BackLabel="People" />
+<PreviewNotice Text="This is the location-sharing screen layout. No live location is collected, shared or sent." />
+<div class="preview-map"><Icon Name="map" /><strong>People and places will appear here</strong><span>The map viewer and private sharing design are still to come.</span></div>
+<section class="card screen-form"><h2>Request location sharing</h2><label>Person<select><option>Choose a person</option>@foreach(var p in Workspace.Data.People){<option>@p.Name</option>}</select></label><label>Update preference<select><option>Manual updates only</option><option>Every 15 minutes</option><option>Every hour</option></select></label><p>The recipient's consent, sharing controls and privacy architecture will be designed before this action is enabled.</p><button class="button primary" disabled>Send sharing request</button></section>
+@code{protected override Task OnInitializedAsync()=>Workspace.LoadAsync();}

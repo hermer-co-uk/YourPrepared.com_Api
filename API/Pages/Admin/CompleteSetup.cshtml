@@ -1,0 +1,12 @@
+@page
+@model CompleteSetupModel
+@{ ViewData["Title"] = "Complete account setup"; }
+<section class="card">
+    <h1>Keep a way back in.</h1><p>Confirm you saved your recovery codes before finishing setup.</p>
+    <div asp-validation-summary="All" class="errors" role="alert"></div>
+    <form method="post">
+        <label class="check"><input asp-for="Saved" required />I have saved my recovery codes.</label>
+        <button type="submit">Finish account setup</button>
+    </form>
+    <a class="text-link" asp-page="/Admin/RecoveryCodes">I need a replacement set of codes</a>
+</section>

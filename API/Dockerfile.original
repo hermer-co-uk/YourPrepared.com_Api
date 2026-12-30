@@ -1,0 +1,26 @@
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+USER $APP_UID
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 8081
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Release
+WORKDIR /src
+COPY PrepperAPI/PrepperAPI.csproj PrepperAPI/
+COPY PrepperApiModels/PrepperApiModels.csproj PrepperApiModels/
+RUN dotnet restore PrepperAPI/PrepperAPI.csproj
+COPY PrepperAPI/*.cs PrepperAPI/
+COPY PrepperAPI/Accounts/ PrepperAPI/Accounts/
+COPY PrepperAPI/Pages/ PrepperAPI/Pages/
+COPY PrepperAPI/wwwroot/ PrepperAPI/wwwroot/
+COPY PrepperAPI/appsettings*.json PrepperAPI/
+COPY PrepperApiModels/*.cs PrepperApiModels/
+RUN dotnet publish PrepperAPI/PrepperAPI.csproj -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "PrepperAPI.dll"]
+
+

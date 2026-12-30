@@ -1,0 +1,14 @@
+<header class="screen-heading" data-screen-id="@ScreenId">
+    @if (!string.IsNullOrEmpty(Back)) { <a class="back-link" href="@Back"><Icon Name="arrow_back" />@BackLabel</a> }
+    <div class="row"><div><span class="eyebrow">@Section</span><h1>@Title</h1></div>@ChildContent</div>
+    @if (Subtitle is not null) { <p class="muted">@Subtitle</p> }
+</header>
+@code {
+    [Parameter] public string ScreenId { get; set; } = "";
+    [Parameter] public string Section { get; set; } = "YourPrepared";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Back { get; set; }
+    [Parameter] public string BackLabel { get; set; } = "Back";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,71 @@
+@* D03 · Download a server-hosted regional map. Rendering/navigation will follow. *@
+@implements IDisposable
+@inject OfflineMapService Maps
+<section class="card"><h2>Download offline maps</h2>
+@if (MapDevelopmentLocation.Enabled)
+{ <p class="notice">Development location: Devon, UK (@MapDevelopmentLocation.Latitude, @MapDevelopmentLocation.Longitude). GPS is simulated; your phone's location is not requested or sent.</p> }
+else { <p>Choose a region for offline use. Location-based suggestions will be added later.</p> }
+@if (_message is not null) { <p role="status">@_message</p> }
+@if (_loading) { <p>Checking server map packs…</p> }
+else if (_regions.Length == 0) { <p>No regional map packs are available yet. Ask the administrator to install the Devon extract, or skip for now.</p> }
+else
+{
+    <label for="offline-map-region">Offline region</label>
+    <select id="offline-map-region" @bind="_selected" disabled="@_busy">@foreach (var pack in _regions) { <option value="@pack.Id">@pack.Name</option> }</select>
+    @if (Selected is { } region)
+    {
+        <p>@region.Version · @((region.SizeBytes / 1048576d).ToString("N1")) MB · Zoom @region.MinZoom–@region.MaxZoom</p>
+        <p>@region.Attribution · <a href="https://www.openstreetmap.org/copyright">OpenStreetMap attribution</a></p>
+        @if (Maps.IsDownloaded(region)) { <p class="notice">Downloaded and verified. Available on this phone offline.</p> }
+        else { <button class="button primary" disabled="@_busy" @onclick="Download">@(_busy ? "Downloading…" : "Download selected region")</button> }
+        @if (_busy) { <progress max="100" value="@_percent" aria-label="Map download progress"></progress><p>@_percent.ToString("N0")% · @((_received / 1048576d).ToString("N1")) MB downloaded</p><button class="text-button" @onclick="Cancel">Cancel download</button> }
+    }
+}
+<button class="text-button" disabled="@(_busy || _loading)" @onclick="Load">Refresh map list</button>
+<button class="button primary" disabled="@(_busy || _loading)" @onclick="OnContinue">Continue</button>
+<button class="text-button" disabled="@(_busy || _loading)" @onclick="OnContinue">Skip maps for now</button>
+<p class="muted small">This downloads map data. The offline map viewer and navigation are the next map features.</p>
+</section>
+@code {
+    [Parameter] public EventCallback OnContinue { get; set; }
+    private OfflineMapRegion[] _regions = [];
+    private string _selected = "";
+    private string? _message;
+    private bool _loading, _busy;
+    private long _received;
+    private double _percent;
+    private CancellationTokenSource? _cancel;
+    private OfflineMapRegion? Selected => _regions.FirstOrDefault(value => value.Id == _selected);
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load()
+    {
+        _loading = true; _message = null;
+        try
+        {
+            _regions = await Maps.ListLocalAsync();
+            try { _regions = await Maps.ListAsync(); }
+            catch (Exception error) when (error is HttpRequestException or TaskCanceledException)
+            { _message = _regions.Length > 0 ? "Server unavailable. Showing maps already downloaded on this phone." : "Could not reach the map server. Retry or skip this step."; }
+            _selected = (MapDevelopmentLocation.Enabled ? _regions.FirstOrDefault(value => value.Bounds.Contains(MapDevelopmentLocation.Latitude, MapDevelopmentLocation.Longitude)) : null)?.Id
+                ?? _regions.FirstOrDefault()?.Id ?? "";
+        }
+        catch (Exception error) when (error is IOException or System.Text.Json.JsonException) { _message = "The map list could not be read. Refresh or skip for now."; }
+        finally { _loading = false; }
+    }
+    private async Task Download()
+    {
+        if (Selected is not { } region) return;
+        _busy = true; _message = null; _received = 0; _percent = 0; _cancel = new();
+        try
+        {
+            var progress = new Progress<(long Received, long Total)>(value => { _received = value.Received; _percent = 100d * value.Received / value.Total; _ = InvokeAsync(StateHasChanged); });
+            await Maps.DownloadAsync(region, progress, _cancel.Token);
+            _message = "Map downloaded and verified for offline use.";
+        }
+        catch (OperationCanceledException) { _message = "Map download cancelled. You can retry later."; }
+        catch (Exception error) when (error is HttpRequestException or IOException or InvalidOperationException) { _message = error is IOException ? error.Message : "Could not download the map. Check your connection and retry."; }
+        finally { _busy = false; _cancel?.Dispose(); _cancel = null; }
+    }
+    private void Cancel() => _cancel?.Cancel();
+    public void Dispose() => _cancel?.Cancel();
+}

@@ -1,0 +1,5 @@
+@page "/add/manual"
+@inject StashUiSession Session
+@inject NavigationManager Navigation
+<p role="status">Opening product details…</p>
+@code{protected override void OnInitialized(){Session.BeginProduct(draft:new LabelProductDraft(null,null,null,"Food"));Navigation.NavigateTo("/product/new?intake=true",replace:true);}}

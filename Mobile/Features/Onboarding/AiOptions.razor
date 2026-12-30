@@ -1,0 +1,7 @@
+@page "/settings/ai"
+@inject ScreenWorkspace Workspace
+<ScreenHeading ScreenId="O05" Section="AI options" Title="Choose your AI" Subtitle="A connected service, your own endpoint, or offline options." Back="/settings" BackLabel="Settings" />
+<PreviewNotice Text="These choice controls preview the flow. Working photo AI continues using your current server/account configuration." />
+<div class="screen-list"><FeatureLink Href="/onboarding/ai" IconName="cloud" Title="Your Prepared / server AI" Description="Use the service offered by your server" /><FeatureLink Href="/settings/ai/endpoint" IconName="key" Title="My own compatible endpoint" Description="URL, API key, model and connection test" /><FeatureLink Href="/downloads/ai" IconName="offline_bolt" Title="Local AI — recommended" Description="On-device model download and testing" /></div>
+<section class="card screen-form"><label>AI choice preview<select @bind="_choice"><option value="server">Server AI</option><option value="custom">My own endpoint</option><option value="none">No AI</option></select></label><button class="button secondary" @onclick="Save">Save choice preview</button>@if(_saved){<p class="notice">Choice saved on this phone; live AI settings are unchanged.</p>}</section>
+@code{private string _choice="server";private bool _saved;protected override async Task OnInitializedAsync(){await Workspace.LoadAsync();_choice=Workspace.Data.AiChoice;}private async Task Save(){await Workspace.SetupAsync(Workspace.Data.HouseholdName,_choice);_saved=true;}}

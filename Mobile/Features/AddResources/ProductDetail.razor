@@ -1,0 +1,273 @@
+@* A06 · Shared product review and stock actions — see docs/screen-map.md. *@
+@page "/product/{Id}"
+@implements IDisposable
+@inject StashUiSession Session
+@inject NavigationManager Navigation
+@inject DeviceCaptureService Device
+@inject LocalProductPhotoStore Photos
+
+<a class="back-link" href="@(Id == "new" ? "/add" : "/inventory")"><Icon Name="arrow_back" />@(Id == "new" ? "Add item" : "Inventory")</a>
+@if (_product is null && Id != "new")
+{
+    <section class="card empty-state"><h1>Product unavailable</h1><p>This product is not in the phone's saved stash yet.</p><a href="/inventory" class="button primary">View inventory</a></section>
+}
+else
+{
+    <div class="storage-strip"><span><span class="status-dot"></span>STORAGE STATUS</span><span>@Lots.Count() batches</span></div>
+    <section class="card product-summary">
+        <div class="product-hero">
+            <div class="hero-image"><ProductImage ProductId="@_product?.Id" RemoteUrl="@_product?.FrontImageUrl" CapturedUrl="@CapturedImage" Alt="@(_product?.Name ?? _name)" CaptureOfferedChanged="offered => _offerPhoto = offered" /></div>
+            <div><span class="eyebrow">@(_product?.Brands ?? _brands) · @(_product?.Category ?? _category)</span><h1>@(_product?.Name ?? (string.IsNullOrWhiteSpace(_name) ? "New product" : _name))</h1><span class="badge">@(_product?.Quantity ?? _package)</span></div>
+        </div>
+        @if (_offerPhoto)
+        {
+            <div><button class="text-button" disabled="@_busy" @onclick="TakePhoto"><Icon Name="photo_camera" />Take product photo</button><p class="muted small">Photos are kept on this device.</p></div>
+        }
+        <div class="stat-grid"><div><span class="eyebrow">STOCK AVAILABLE</span><strong>@(Totals.Length == 0 ? "0" : Totals)</strong></div>
+        <div><span class="eyebrow">@(ServingCalories is null ? "CALORIE YIELD" : "CALORIES PER SERVING")</span>
+        <strong>@(ServingCalories is { } calories ? $"{calories:N0} kcal" : PerUnitEnergy is { } total ? $"{total:N0} kcal" : "Not recorded")</strong>
+        <small>@(ServingCalories is null ? "per package" : ServingNutrition?.ServingSize ?? "per serving")</small>
+        @if (ServingNutrition?.ServingsPerItem is { } servings) { <small>@servings.ToString("G4") servings per item</small> }
+        @if (ServingCalories is null) { <button class="text-button" disabled="@_busy" @onclick="ScanNutrition"><Icon Name="photo_camera" />Scan with AI</button> }
+        </div></div>
+    </section>
+    @if (_product is not null)
+    {
+        <div class="product-actions"><button class="button primary" @onclick="OpenAdd"><Icon Name="add_circle" />Add stock</button><button class="button secondary" disabled="@(!Lots.Any())" @onclick="OpenConsume"><Icon Name="inventory_2" />Consume</button><a class="button subtle" href="@($"/locations/move/{Uri.EscapeDataString(_product.Id!)}")"><Icon Name="swap_horiz" />Transfer preview</a></div>
+    }
+    @if (_message is not null) { <div class="notice" role="status">@_message</div> }
+    @if (_nutritionScan is not null)
+    {
+        <section class="card"><h2>Review nutrition label</h2><p>Check these values against the photo before saving. Leave servings per item blank when unknown.</p>
+        <label>Serving size<input @bind="_servingSize" maxlength="200" placeholder="e.g. 30 g" /></label>
+        <label>Calories per serving (kcal)<input type="number" min="0" step="any" @bind="_servingCalories" /></label>
+        <label>Servings per item (when known)<input type="number" min="0.001" step="any" @bind="_servingsPerItem" /></label>
+        @if (_nutritionScan.Basis != "serving") { <p>The label also reports @_nutritionScan.EnergyKcal kcal per @_nutritionScan.Basis. A readable serving size is needed to calculate calories per serving.</p> }
+        <button class="button primary" disabled="@_busy" @onclick="SaveNutrition">Save calorie information</button>
+        <button class="text-button" disabled="@_busy" @onclick="() => _nutritionScan = null">Cancel</button></section>
+    }
+    @if (_mode == "add" || _product is null)
+    {
+        <form class="card stock-form" @onsubmit="SaveIntake" @onsubmit:preventDefault>
+            <h2>@(_product is null ? "Product and stock details" : "Add to stock")</h2>
+            @if (_product is null)
+            {
+                <button class="button subtle" type="button" disabled="@_busy" @onclick="ReadLabel"><Icon Name="description" />Read Product Label with AI</button>
+                <label>Product name<input required @bind="_name" /></label>
+                <button class="text-button" type="button" disabled="@_busy" @onclick="FindSaved">Find saved product by name</button>
+                @foreach (var match in _matches)
+                {
+                    <button class="button subtle" type="button" @onclick="() => SelectProduct(match)">@match.Name · @match.Category</button>
+                }
+                <label>Barcode <span class="muted">optional</span><input inputmode="numeric" @bind="_barcode" /></label>
+                <label>Brand<input @bind="_brands" /></label>
+                <label>Category<input list="categories" @bind="_category" /></label>
+                <datalist id="categories"><option>Food</option><option>Water</option><option>Medicine</option><option>Power</option><option>Fuel</option><option>Supplies</option></datalist>
+                <label>Package size<input placeholder="e.g. 400 g" @bind="_package" /></label>
+            }
+            <div class="form-grid"><label>Quantity received<input type="number" min="0.001" step="any" required @bind="_quantity" /></label><label>Unit<select @bind="_unit">@foreach (var unit in Units) { <option>@unit</option> }</select></label></div>
+            <label>Stash location<input list="locations" placeholder="Optional" @bind="_location" /></label>
+            <datalist id="locations">@foreach (var location in Session.Locations.Where(value => value != "Unspecified location")) { <option>@location</option> }</datalist>
+            <label>Best before <span class="muted">optional</span><input type="date" @bind="_bestBefore" /></label>
+            <button class="button primary full" disabled="@_busy" type="submit">@(_busy ? "Saving…" : "Add to stock")</button>
+        </form>
+    }
+    @if (_mode == "consume")
+    {
+        <form class="card stock-form" @onsubmit="Consume" @onsubmit:preventDefault>
+            <h2>Consume stock</h2>
+            <label>Source batch<select @bind="_lotId">@foreach (var lot in Lots) { <option value="@lot.Id">@(lot.Location ?? "Unspecified location") · @lot.AvailableQuantity @lot.Unit · @(lot.BestBefore?.ToString("d MMM yyyy") ?? "No expiry recorded")</option> }</select></label>
+            <label>Quantity to consume<input type="number" step="any" min="0.001" required @bind="_consumeQuantity" /></label>
+            <button class="button secondary full" disabled="@_busy" type="submit">@(_busy ? "Saving…" : "Consume")</button>
+        </form>
+    }
+    @if (Lots.Any())
+    {
+        <section class="card"><div class="row"><h2><Icon Name="location_on" />Location breakdown</h2><span class="small">@Lots.Select(lot => lot.Location).Distinct().Count() locations</span></div><div class="location-grid">@foreach (var group in Lots.GroupBy(lot => lot.Location ?? "Unspecified location")) { <div><strong>@group.Key</strong><p>@string.Join(" · ", group.GroupBy(lot => lot.Unit).Select(unit => $"{unit.Sum(lot => lot.AvailableQuantity):G29} {unit.Key}"))</p></div> }</div></section>
+        <section class="card"><h2><Icon Name="event" />Batches and expiry dates</h2><div class="batch-list">@foreach (var lot in Lots.OrderBy(lot => lot.BestBefore ?? DateOnly.MaxValue)) { <div class="batch"><div class="row"><strong>@lot.AvailableQuantity.ToString("G29") @lot.Unit</strong><span>@(lot.Location ?? "Unspecified location")</span></div><p>Best before @(lot.BestBefore?.ToString("d MMM yyyy") ?? "not recorded")</p><small>Received @lot.ReceivedAtUtc.ToLocalTime().ToString("d MMM yyyy")</small></div> }</div></section>
+    }
+    @if (_product?.Nutrition is { } nutrition)
+    {
+        <section class="card"><div class="row"><h2><Icon Name="bolt" />Nutrition</h2><span class="badge">Per @nutrition.Basis</span></div><dl class="nutrition-list"><div><dt>Energy</dt><dd>@Format(nutrition.EnergyKcal, "kcal")</dd></div><div><dt>Protein</dt><dd>@Format(nutrition.ProteinGrams, "g")</dd></div><div><dt>Carbohydrate</dt><dd>@Format(nutrition.CarbohydrateGrams, "g")</dd></div><div><dt>Sugars</dt><dd>@Format(nutrition.SugarsGrams, "g")</dd></div><div><dt>Fat</dt><dd>@Format(nutrition.FatGrams, "g")</dd></div><div><dt>Fibre</dt><dd>@Format(nutrition.FiberGrams, "g")</dd></div><div><dt>Salt</dt><dd>@Format(nutrition.SaltGrams, "g")</dd></div></dl></section>
+    }
+    @if (_product is not null && History.Any())
+    {
+        <section class="card"><h2><Icon Name="receipt_long" />Stock history</h2><div class="history">@foreach (var entry in History.Take(12)) { <div><span class="history-dot"><Icon Name="@(entry.Added ? "add" : "remove")" /></span><div><strong>@entry.Text</strong><small>@entry.Location</small></div><time>@entry.At.ToLocalTime().ToString("d MMM yyyy")</time></div> }</div></section>
+    }
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "intake")] public bool Intake { get; set; }
+    private Product? _product;
+    private Product[] _matches = [];
+    private string? _loadedId;
+    private string _name = "", _brands = "", _category = "Food", _package = "", _barcode = "", _location = "", _unit = "each", _mode = "", _lotId = "";
+    private decimal _quantity = 1, _consumeQuantity = 1;
+    private DateOnly? _bestBefore;
+    private bool _busy;
+    private string? _message;
+    private ReceiveStockRequest? _pendingReceipt;
+    private (string LotId, RemoveStockRequest Request)? _pendingRemoval;
+    private static readonly string[] Units = ["each", "g", "kg", "ml", "l"];
+    private IEnumerable<StockLot> Lots => Session.Stock.Where(lot => lot.ProductId == _product?.Id);
+    private string Totals => string.Join(" · ", Lots.GroupBy(lot => lot.Unit).Select(group => $"{group.Sum(lot => lot.AvailableQuantity):G29} {group.Key}"));
+    private string? CapturedImage => Id == "new" || Session.SelectedProduct?.Id == _product?.Id ? Session.PhotoUrl : null;
+    private Nutrition? _nutritionScan, _draftNutrition;
+    private double? _servingCalories, _servingsPerItem;
+    private string _servingSize = "";
+    private Nutrition? ServingNutrition => (_product?.Nutrition ?? _draftNutrition) is { } value ? NutritionServing.Enrich(value, _product?.Quantity ?? _package) : null;
+    private double? ServingCalories => ServingNutrition?.CaloriesPerServing;
+    private bool _offerPhoto;
+    private double? PerUnitEnergy => FoodEnergy.Kcal(_product, 1, "each");
+    private IEnumerable<(DateTime At, string Text, string Location, bool Added)> History
+    {
+        get
+        {
+            var lots = Session.Data.Lots.Where(lot => lot.ProductId == _product?.Id).ToArray();
+            var receipts = lots.Select(lot => (At: lot.ReceivedAtUtc, Text: $"Added {lot.Quantity:G29} {lot.Unit}", Location: lot.Location ?? "Unspecified location", Added: true));
+            var removals = Session.Data.Removals.Where(entry => lots.Any(lot => lot.Id == entry.LotId)).Select(entry =>
+            {
+                var lot = lots.First(lot => lot.Id == entry.LotId);
+                return (At: entry.RemovedAtUtc, Text: $"Consumed {entry.Quantity:G29} {lot.Unit}", Location: lot.Location ?? "Unspecified location", Added: false);
+            });
+            return receipts.Concat(removals).OrderByDescending(entry => entry.At);
+        }
+    }
+    protected override void OnInitialized() => Session.Changed += Changed;
+    protected override void OnParametersSet()
+    {
+        if (_loadedId == Id) return;
+        _loadedId = Id; _nutritionScan = null; _draftNutrition = null; _servingCalories = null; _servingsPerItem = null; _servingSize = "";
+        _product = Session.SelectedProduct?.Id == Id ? Session.SelectedProduct : Session.Data.Products.FirstOrDefault(product => product.Id == Id);
+        if (Id == "new")
+        {
+            var draft = Session.Draft;
+            _name = draft?.Name ?? ""; _brands = draft?.Brands ?? ""; _category = draft?.Category ?? "Food";
+            _package = draft?.Quantity ?? ""; _barcode = Session.DraftBarcode ?? "";
+        }
+        _location = Session.Location == "Unspecified location" ? "" : Session.Location;
+        _mode = Intake || Id == "new" ? "add" : "";
+    }
+    private void Changed() => _ = InvokeAsync(() =>
+    {
+        if (Id != "new" && Session.Data.Products.FirstOrDefault(product => product.Id == Id) is { } current) _product = current;
+        StateHasChanged();
+    });
+    private static string Format(double? amount, string unit) => amount is { } value ? $"{value:G4} {unit}" : "Not recorded";
+    private void OpenConsume() { _mode = "consume"; _lotId = Lots.FirstOrDefault()?.Id ?? ""; }
+    private void OpenAdd() => _mode = "add";
+    private Task ScanNutrition() => Run(async () =>
+    {
+        if (await Device.PhotographNutritionAsync() is not { } photo) return;
+        _message = "Reading calories and serving information from the nutrition label…"; await InvokeAsync(StateHasChanged);
+        var draft = await Session.Api.IdentifyNutritionAsync(photo);
+        _nutritionScan = draft.ToNutrition(_product?.Quantity ?? _package);
+        _servingCalories = _nutritionScan.CaloriesPerServing; _servingsPerItem = _nutritionScan.ServingsPerItem;
+        _servingSize = _nutritionScan.ServingSize ?? ""; _message = "Review the calorie and serving values below.";
+    });
+    private Task SaveNutrition() => Run(async () =>
+    {
+        if (_nutritionScan is null) return;
+        var value = NutritionServing.Enrich(_nutritionScan with { ServingSize = Clean(_servingSize),
+            CaloriesPerServing = _servingCalories, ServingsPerItem = _servingsPerItem,
+            EnergyKcal = _nutritionScan.Basis == "serving" ? _servingCalories : _nutritionScan.EnergyKcal }, _product?.Quantity ?? _package);
+        if (value.CaloriesPerServing is not >= 0 || !double.IsFinite(value.CaloriesPerServing.Value)
+            || value.ServingsPerItem is { } count && (!double.IsFinite(count) || count <= 0))
+        { _message = "Enter calories per serving (or a serving size to calculate them), and a positive servings count when known."; return; }
+        if (_product?.Id is { } id)
+        {
+            _product = await Session.Api.SaveNutritionAsync(id, value); Session.SelectedProduct = _product; await Session.LoadLocalAsync();
+        }
+        else _draftNutrition = value;
+        _nutritionScan = null; _message = _product is null ? "Calories will be saved when you add this product." : "Calorie and serving information saved for your household.";
+    });
+    private Task TakePhoto() => Run(async () =>
+    {
+        if (await Device.PhotographAsync() is not { } photo) return;
+        if (_product?.Id is { } productId)
+        {
+            await using var stream = await photo.OpenReadAsync();
+            await Photos.SaveAsync(Session.ServerAddress, productId, stream);
+            _message = "Photo saved on this device.";
+        }
+        else Session.PhotoUrl = await DeviceCaptureService.PhotoDataUrlAsync(photo);
+    });
+    private void SelectProduct(Product product) { _product = product; _matches = []; }
+    private Task FindSaved() => Run(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(_name)) { _message = "Enter the beginning of the product name."; return; }
+        _matches = await Session.Api.SearchAsync(_name.Trim());
+        if (_matches.Length == 0) _message = "No saved product found. You can create one with these details.";
+    });
+    private Task ReadLabel() => Run(async () =>
+    {
+        if (await Device.PhotographAsync() is not { } photo) return;
+        Session.PhotoUrl = await DeviceCaptureService.PhotoDataUrlAsync(photo);
+        var draft = await Session.Api.IdentifyAsync(photo);
+        _name = draft.Name ?? _name; _brands = draft.Brands ?? _brands;
+        _package = draft.Quantity ?? _package; _category = draft.Category ?? _category;
+        _barcode = Clean(_barcode) ?? ScannedBarcode.ReadProductCode(draft.Barcode, false) ?? "";
+        if (Clean(_barcode) is { } code && await Session.Api.LookupAsync(code) is { } found) SelectProduct(found);
+    });
+    private async Task SaveIntake() => await Run(async () =>
+    {
+        if (_quantity <= 0 || _unit == "each" && _quantity != decimal.Truncate(_quantity))
+        { _message = "Enter a positive quantity. Counted items need a whole number."; return; }
+        if (_product is null)
+        {
+            if (string.IsNullOrWhiteSpace(_name)) { _message = "Enter a product name."; return; }
+            if (_barcode.Length > 0 && !_barcode.All(char.IsAsciiDigit)) { _message = "Use only digits for the barcode."; return; }
+            try
+            {
+                _product = await Session.Api.CreateProductAsync(new CreateProductRequest(Clean(_barcode), _name.Trim(), Clean(_brands), Clean(_package), Nutrition: _draftNutrition is { } value ? NutritionServing.Enrich(value, Clean(_package)) : null, Category: Clean(_category)));
+            }
+            catch (PrepperApiException exception) when (Clean(_barcode) is not null && exception.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                _product = await Session.Api.LookupAsync(_barcode);
+                if (_product is null) throw;
+            }
+        }
+        var request = new ReceiveStockRequest(_pendingReceipt?.RequestId ?? Guid.Empty, _product.Id, _quantity, _unit, Clean(_location), _bestBefore);
+        if (request != _pendingReceipt) _pendingReceipt = request with { RequestId = Guid.NewGuid() };
+        await Session.Api.ReceiveAsync(_pendingReceipt!);
+        _pendingReceipt = null;
+        await Session.LoadLocalAsync();
+        var photoNote = "";
+        if (Id == "new" && Session.PhotoUrl is { } photo)
+        {
+            try { await Photos.SaveDataUrlAsync(Session.ServerAddress, _product.Id!, photo); }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            { photoNote = " The photo could not be saved on this device."; }
+        }
+        Session.Notify($"Added {_quantity:G29} {_unit} of {_product.Name}. {Session.Status}{photoNote}");
+        Navigation.NavigateTo("/", replace: true);
+    });
+    private async Task Consume() => await Run(async () =>
+    {
+        if (_lotId.Length == 0) { _message = "Choose a source batch."; return; }
+        var lot = Lots.FirstOrDefault(item => item.Id == _lotId);
+        if (lot is null || _consumeQuantity <= 0 || _consumeQuantity > lot.AvailableQuantity
+            || lot.Unit == "each" && _consumeQuantity != decimal.Truncate(_consumeQuantity))
+        { _message = "Enter an available positive quantity. Counted items need a whole number."; return; }
+        if (_pendingRemoval is not { } pending || pending.LotId != _lotId || pending.Request.Quantity != _consumeQuantity)
+            _pendingRemoval = (_lotId, new RemoveStockRequest(Guid.NewGuid(), _consumeQuantity));
+        await Session.Api.RemoveAsync(_lotId, _pendingRemoval.Value.Request);
+        _pendingRemoval = null;
+        await Session.LoadLocalAsync();
+        _mode = "";
+        _message = $"Consumption saved. {Session.Status}";
+    });
+    private async Task Run(Func<Task> operation)
+    {
+        if (_busy) return;
+        _busy = true; _message = null;
+        try { await operation(); }
+        catch (PrepperApiException exception) { _message = exception.Message; }
+        catch (Exception exception) when (exception is PermissionException or FeatureNotSupportedException) { _message = exception.Message; }
+        catch (Exception exception) when (exception is IOException or HttpRequestException or System.Text.Json.JsonException) { _message = "The change could not be saved. Try again."; }
+        finally { _busy = false; }
+    }
+    private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    public void Dispose() => Session.Changed -= Changed;
+}

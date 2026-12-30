@@ -1,0 +1,35 @@
+@page "/add/{Kind}"
+@inject ScreenWorkspace Workspace
+@inject StashUiSession Session
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="@ScreenId" Section="Add resource" Title="@Title" Subtitle="Record the amount, where it belongs and any rotation details." Back="/add" BackLabel="Resource type" />
+<PreviewNotice Text="This resource form saves a preview on your phone. It does not add to real stock or preparedness totals yet." />
+<form class="card screen-form" @onsubmit="Review" @onsubmit:preventDefault>
+@if(Kind=="water") {<label>Water type<select @bind="_subtype" @bind:after="SubtypeChanged"><option value="drinking">Drinking water</option><option value="non-drinking">Non-drinking water · washing / flushing</option></select></label>}
+@if(Kind=="fuel") {<label>Fuel type<select @bind="_subtype" @bind:after="SubtypeChanged"><option>Petrol</option><option>Diesel</option><option>Heating oil</option><option>Stove gas</option><option>Heating gas</option><option>Logs</option></select></label>}
+@if(Kind=="power") {<label>Equipment type<select @bind="_subtype" @bind:after="SubtypeChanged"><option>Home battery</option><option>Generator</option><option>Solar</option></select></label>}
+@if(Kind is "medicine" or "critical-medicine") {<div class="screen-filter"><a href="/add/medicine">General medicines</a><a href="/add/critical-medicine">Critical / prescribed</a></div><button class="button secondary" type="button" disabled><Icon Name="photo_camera" />Read medicine label with AI</button><small>Medicine-label identification will be connected in its feature pass.</small>}
+<label>Name / description<input @bind="_name" required maxlength="150" placeholder="@Placeholder" /></label>
+<div class="form-columns"><label>@(Kind=="power"&&_subtype=="Home battery"?"Capacity":"Quantity")<input type="number" min="0.001" step="any" @bind="_quantity" required /></label>
+<label>Unit<select @bind="_unit">@foreach(var unit in Units){<option value="@unit">@unit</option>}</select></label></div>
+<label>Storage location<select @bind="_location" required><option value="">Choose location</option>@foreach(var location in Locations){<option>@location</option>}</select></label><a href="/locations/new">Add a location preview</a>
+@if(Kind=="fuel") {<label>Intended use<select @bind="_use"><option>Generator</option><option>Vehicle</option><option>Cooking</option><option>Heating</option><option>Other</option></select></label><label>Linked vehicle or generator (optional)<input @bind="_linked" list="resource-assets" placeholder="Choose or enter equipment name" /></label><datalist id="resource-assets">@foreach(var vehicle in Workspace.Data.Locations.Where(v=>v.Kind=="vehicle")){<option value="@vehicle.Name" />}</datalist><p class="muted small">Fuel recorded here is stored outside a vehicle's tank.</p>}
+@if(Kind=="critical-medicine") {<label>Person<select @bind="_person" required><option value="">Choose person</option>@foreach(var p in Workspace.Data.People){<option value="@p.Id">@p.Name</option>}</select></label><a href="/people/new">Add a person preview</a><label>Strength and recorded dose<input @bind="_dose" required placeholder="Existing prescription details, including daily use" /></label>}
+@if(Kind=="power"&&_subtype=="Generator") {<div class="form-columns"><label>Rated output (kW)<input type="number" min="0" step="any" @bind="_output" /></label><label>Fuel use (litres/hour)<input type="number" min="0" step="any" @bind="_fuelRate" /></label></div><label>Fuel type<select @bind="_use"><option>Petrol</option><option>Diesel</option><option>LPG</option><option>Other</option></select></label>}
+@if(Kind=="power"&&_subtype=="Solar") {<label>Expected generation (kWh/day)<input type="number" min="0" step="any" @bind="_daily" /></label>}
+<div class="form-columns"><label>Expiry / best before (optional)<input type="date" @bind="_expiry" /></label><label>Rotation reminder (optional)<input type="date" @bind="_reminder" /></label></div>
+<label>Notes<textarea @bind="_notes" placeholder="Storage or rotation notes"></textarea></label>
+@if(_message is not null){<p role="alert">@_message</p>}<button class="button primary" type="submit">Review resource preview</button></form>
+@code{
+ [Parameter]public string Kind{get;set;}="supplies";
+ private string _name="",_location="",_subtype="",_unit="each",_use="Other",_linked="",_person="",_dose="",_notes="";private string? _message;
+ private decimal _quantity=1;private decimal? _output,_fuelRate,_daily;private DateOnly? _expiry,_reminder;
+ private string Title=>Kind switch{"water"=>"Add water","fuel"=>"Add fuel","power"=>"Add power equipment","medicine"=>"General medicines","critical-medicine"=>"Critical medicines",_=>"Add supplies"};
+ private string ScreenId=>Kind switch{"water"=>"A07","fuel"=>"A08","medicine" or "critical-medicine"=>"A09","power"=>"A10",_=>"A01"};
+ private string Placeholder=>Kind switch{"water"=>"e.g. Sealed drinking-water bottles","fuel"=>"e.g. Generator fuel can","power"=>"e.g. Garage generator",_=>"Name of the item"};
+ private string[] Units=>Kind=="water"?["l","ml"]:Kind=="power"&&_subtype=="Home battery"?["kWh"]:Kind=="fuel"?["l","g","kg","each","bags"]:["each","g","kg","ml","l","tablets","capsules","units"];
+ private IEnumerable<string> Locations=>Session.Locations.Concat(Workspace.Data.Locations.Select(v=>v.Name)).Distinct();
+ protected override async Task OnParametersSetAsync(){await Workspace.LoadAsync();_subtype=Kind switch{"water"=>"drinking","fuel"=>"Petrol","power"=>"Home battery",_=>""};_unit=Kind switch{"water" or "fuel"=>"l","power"=>"kWh",_=>"each"};_location=Session.Location.Length>0?Session.Location:Locations.FirstOrDefault()??"";}
+ private void SubtypeChanged(){_unit=Kind=="power"?(_subtype=="Home battery"?"kWh":"each"):Kind=="fuel"?(_subtype.Contains("gas")?"g":_subtype=="Logs"?"kg":"l"):_unit;}
+ private async Task Review(){if(_quantity<=0||string.IsNullOrWhiteSpace(_name)||_location.Length==0){_message="Enter an item name, positive quantity and storage location.";return;}if(Kind=="critical-medicine"&&(_person.Length==0||_dose.Length==0)){_message="Choose a person and record their existing dose details.";return;}var id=Guid.NewGuid().ToString("N");var unit=Kind=="power"&&_subtype!="Home battery"?"each":_unit;await Workspace.SaveResourceAsync(new(id,Kind,_name.Trim(),_quantity,unit,_location,_subtype,_use,_person,_dose,_expiry,_reminder,_output,_fuelRate,_daily,string.Join(" · ",new[]{_linked,_notes}.Where(v=>v.Length>0))));Navigation.NavigateTo($"/add/review/{id}");}
+}

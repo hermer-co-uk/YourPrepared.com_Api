@@ -1,0 +1,15 @@
+@page "/locations/new"
+@page "/locations/{Id}/edit"
+@page "/vehicles/new"
+@page "/vehicles/{Id}/edit"
+@inject ScreenWorkspace Workspace
+@inject NavigationManager Navigation
+<ScreenHeading ScreenId="L02" Section="Places" Title="@(_kind=="vehicle"?"Vehicle details":"Location details")" Back="/locations" BackLabel="Locations" />
+<PreviewNotice />
+<form class="card screen-form" @onsubmit="Save" @onsubmit:preventDefault><label>Name<input @bind="_name" maxlength="100" required placeholder="e.g. Ben's house or family car" /></label>
+<label>Type<select @bind="_kind"><option value="fixed">Fixed location</option><option value="mobile">Mobile stash</option><option value="vehicle">Vehicle / mobile location</option></select></label>
+<label>Description<textarea @bind="_description" placeholder="Storage details or how to identify this location"></textarea></label>
+@if(_kind=="vehicle"){<label>Vehicle type<select @bind="_vehicle"><option>Car</option><option>Van</option><option>Motorhome</option><option>Boat</option><option>Other</option></select></label><p class="muted small">A vehicle is also a mobile stash location. Stored fuel will be tracked separately from fuel in the vehicle's tank.</p>}
+<fieldset><legend>People using this location</legend>@if(Workspace.Data.People.Length==0){<p>Add people after setting up your places.</p>}@foreach(var p in Workspace.Data.People){<label class="check-label"><input type="checkbox" checked="@_people.Contains(p.Id)" @onchange="e=>Toggle(p.Id,e)" />@p.Name</label>}</fieldset>
+<button class="button primary">Save location preview</button></form>
+@code{[Parameter]public string? Id{get;set;}private string _name="",_description="",_kind="fixed",_vehicle="Car";private HashSet<string>_people=[];protected override async Task OnParametersSetAsync(){if(new Uri(Navigation.Uri).AbsolutePath.EndsWith("/new"))Id=null;await Workspace.LoadAsync();var item=Workspace.Data.Locations.FirstOrDefault(v=>v.Id==Id);_name=item?.Name??"";_description=item?.Description??"";_kind=item?.Kind??(new Uri(Navigation.Uri).AbsolutePath.StartsWith("/vehicles")?"vehicle":"fixed");_vehicle=item?.VehicleType??"Car";_people=Workspace.Data.People.Where(p=>p.LocationIds.Contains(Id??"")||p.VehicleIds.Contains(Id??"")).Select(p=>p.Id).ToHashSet();}private void Toggle(string id,ChangeEventArgs e){if(e.Value is true)_people.Add(id);else _people.Remove(id);}private async Task Save(){if(string.IsNullOrWhiteSpace(_name))return;var id=Id??Guid.NewGuid().ToString("N");await Workspace.SaveLocationAsync(new(id,_name.Trim(),_description,_kind,_kind=="vehicle"?_vehicle:null));foreach(var p in Workspace.Data.People.ToArray()){var sites=p.LocationIds.Where(v=>v!=id).ToList();var vehicles=p.VehicleIds.Where(v=>v!=id).ToList();if(_people.Contains(p.Id)){if(_kind=="vehicle")vehicles.Add(id);else sites.Add(id);}await Workspace.SavePersonAsync(p with{LocationIds=sites.ToArray(),VehicleIds=vehicles.ToArray()});}Navigation.NavigateTo($"/locations/{Uri.EscapeDataString(id)}");}}

@@ -1,0 +1,15 @@
+@page
+@model RecoverModel
+@{ ViewData["Title"] = "Recover account"; }
+<section class="intro"><span class="eyebrow">Offline account recovery</span><h1>Use a recovery code.</h1><p>One unused code lets you choose a new password. No email or internet connection is needed.</p></section>
+<section class="card">
+    <div asp-validation-summary="All" class="errors" role="alert"></div>
+    <form method="post">
+        <label asp-for="Input.UserName">Username</label><input asp-for="Input.UserName" autocomplete="username" required />
+        <label asp-for="Input.RecoveryCode">Recovery code</label><input asp-for="Input.RecoveryCode" autocomplete="off" spellcheck="false" maxlength="80" required />
+        <label asp-for="Input.NewPassword">New password</label><input asp-for="Input.NewPassword" autocomplete="new-password" minlength="12" maxlength="128" required />
+        <label asp-for="Input.ConfirmPassword">Confirm new password</label><input asp-for="Input.ConfirmPassword" autocomplete="new-password" required />
+        <button type="submit">Reset password</button>
+    </form>
+    <a class="text-link" asp-page="/Account/Login">Back to sign in</a>
+</section>
